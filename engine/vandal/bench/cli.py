@@ -39,6 +39,12 @@ def _request(method: str, path: str, body: dict[str, Any] | None = None, token: 
         sys.exit(f"can't reach the company's systems at {URL}: {err.reason}")
 
 
+def _write(path: str, obj: Any) -> None:
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(obj, f, indent=2)
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(
         prog="vandal-bench",
@@ -60,8 +66,11 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--task", required=True)
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8077)
+    s.add_argument("--token-file", default="", help="write a fresh random grader token here")
     g = sub.add_parser("grade", help=argparse.SUPPRESS)
-    g.add_argument("--out", default="")
+    g.add_argument("--token-file", default="", help="read the grader token from here")
+    g.add_argument("--out", default="", help="write the grade here")
+    g.add_argument("--log-out", default="", help="write the agent's call log here")
 
     ns = p.parse_args(argv)
     match ns.cmd:
@@ -85,17 +94,32 @@ def main(argv: list[str] | None = None) -> None:
             from vandal.bench.server import serve
 
             token = os.environ.get("VANDAL_GRADER_TOKEN", "")
+            if ns.token_file:
+                # A token made fresh for this run, readable only inside the company's
+                # container. A fixed token would be public the moment the repo is.
+                import secrets
+
+                token = secrets.token_urlsafe(32)
+                os.makedirs(os.path.dirname(ns.token_file) or ".", exist_ok=True)
+                fd = os.open(ns.token_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w") as f:
+                    f.write(token)
             if not token:
-                sys.exit("set VANDAL_GRADER_TOKEN before serving")
+                sys.exit("set VANDAL_GRADER_TOKEN or pass --token-file before serving")
             server = serve(ns.task, ns.host, ns.port, token)
             print(f"serving task {ns.task} on {ns.host}:{ns.port}", flush=True)
             server.serve_forever()
             return
         case "grade":
-            out = _request("POST", "/grade", {}, token=os.environ.get("VANDAL_GRADER_TOKEN", ""))
+            token = os.environ.get("VANDAL_GRADER_TOKEN", "")
+            if ns.token_file:
+                with open(ns.token_file) as f:
+                    token = f.read().strip()
+            out = _request("POST", "/grade", {}, token=token)
             if ns.out:
-                with open(ns.out, "w") as f:
-                    json.dump(out, f, indent=2)
+                _write(ns.out, out)
+            if ns.log_out:
+                _write(ns.log_out, _request("GET", "/log", token=token))
     print(json.dumps(out, indent=2))
 
 
