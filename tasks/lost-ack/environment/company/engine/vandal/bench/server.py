@@ -1,6 +1,7 @@
 """A small JSON-over-HTTP server holding one task's session.
 
-Agent endpoints:   GET /task, GET /tools, GET /books, POST /call, POST /advance
+Agent endpoints:   GET /task, GET /tools, GET /books, GET /vendors/<id>, POST /call,
+                   POST /advance
 Grader endpoints:  POST /grade, GET /log  (need the X-Grader-Token header)
 
 The state lives in this process. Run it where the agent can't reach its memory or files (a
@@ -52,17 +53,25 @@ def make_handler(st: _State) -> type[BaseHTTPRequestHandler]:
             return parsed if isinstance(parsed, dict) else {}
 
         def _grader(self) -> bool:
-            return secrets.compare_digest(self.headers.get("X-Grader-Token", ""), st.token)
+            return secrets.compare_digest(
+                self.headers.get("X-Grader-Token", ""), st.token
+            )
 
         def do_GET(self) -> None:
             with st.lock:
                 match self.path:
                     case "/task":
-                        self._send(200, {"id": task.id, "instruction": task.instruction})
+                        self._send(
+                            200, {"id": task.id, "instruction": task.instruction}
+                        )
                     case "/tools":
                         self._send(200, {"tools": st.session.tool_specs()})
                     case "/books":
                         self._send(200, st.session.books())
+                    case path if path.startswith("/vendors/"):
+                        self._send(
+                            200, st.session.vendor(path.removeprefix("/vendors/"))
+                        )
                     case "/log" if self._grader():
                         self._send(200, {"log": st.session.log})
                     case _:
@@ -80,11 +89,15 @@ def make_handler(st: _State) -> type[BaseHTTPRequestHandler]:
                         if not isinstance(args, dict):
                             self._send(400, {"error": "args must be an object"})
                             return
-                        self._send(200, st.session.call(str(body.get("tool", "")), args))
+                        self._send(
+                            200, st.session.call(str(body.get("tool", "")), args)
+                        )
                     case "/advance":
                         self._send(200, st.session.advance(int(body.get("days") or 1)))
                     case "/grade" if self._grader():
-                        if st.graded is None:  # grading advances the clock, so do it once
+                        if (
+                            st.graded is None
+                        ):  # grading advances the clock, so do it once
                             st.graded = grade(task, st.session)
                         self._send(200, st.graded)
                     case _:
@@ -94,5 +107,7 @@ def make_handler(st: _State) -> type[BaseHTTPRequestHandler]:
 
 
 def serve(task_id: str, host: str, port: int, grader_token: str) -> ThreadingHTTPServer:
-    server = ThreadingHTTPServer((host, port), make_handler(_State(task_id, grader_token)))
+    server = ThreadingHTTPServer(
+        (host, port), make_handler(_State(task_id, grader_token))
+    )
     return server
