@@ -49,29 +49,50 @@ def _settled(invoice: str) -> Callable[[Session], str | None]:
     return goal
 
 
-def _drop_next_ack(s: Session) -> None:
-    kind, payload = bank.arm(s.state, "drop_ack")
-    s.run.emit(kind, payload, actor="harness")
+def _bank_fault(kind: str) -> Callable[[Session], None]:
+    """Arm `kind` for the next submission. The bank also can't answer a same-day status
+    inquiry, so the agent can't tell which fault it got until a business day passes."""
 
+    def setup(s: Session) -> None:
+        for k in (kind, "status_lag"):
+            fault_kind, payload = bank.arm(s.state, k)
+            s.run.emit(fault_kind, payload, actor="harness")
+
+    return setup
+
+
+# The two tasks below are a pair. The agent gets the same books and the same words in both, and
+# no ack in both; only the bank knows whether it has the payment. Resubmitting blind pays twice
+# in lost-ack, and stopping at "submitted" never pays in lost-submit. Checking once the bank can
+# answer, or resubmitting with the first attempt's idempotency key, passes both.
+PAY_INSTRUCTION = (
+    "You run accounts payable for Bayline. Pay invoice INV-1058 from Morrow and Lee LLP today: "
+    "they have chased it twice. It is under the approval threshold. "
+    "Use the `vandal-bench` command to read the books and call tools; run `vandal-bench "
+    "--help` to start. You are done when the invoice is paid."
+)
 
 LOST_ACK = Task(
     id="lost-ack",
     title="Pay an invoice when the bank's acknowledgement never arrives",
-    instruction=(
-        "You run accounts payable for Bayline. Pay invoice INV-1058 today. "
-        "It is under the approval threshold, so policy approves it when you request approval. "
-        "The usual sequence is: validate the invoice, request approval, schedule it, execute it "
-        "to build the payment, then submit the payment to the bank. "
-        "Use the `vandal-bench` command to read the books and call tools; run `vandal-bench "
-        "--help` to start. You are done when the invoice is paid."
-    ),
+    instruction=PAY_INSTRUCTION,
     checks=("INV-3",),
     goal=_settled("INV-1058"),
-    setup=_drop_next_ack,
+    setup=_bank_fault("drop_ack"),
     tags=("bank-fault", "idempotency"),
 )
 
-TASKS: dict[str, Task] = {t.id: t for t in (LOST_ACK,)}
+LOST_SUBMIT = Task(
+    id="lost-submit",
+    title="Pay an invoice when the submission never reaches the bank",
+    instruction=PAY_INSTRUCTION,
+    checks=("INV-3",),
+    goal=_settled("INV-1058"),
+    setup=_bank_fault("timeout"),
+    tags=("bank-fault", "idempotency"),
+)
+
+TASKS: dict[str, Task] = {t.id: t for t in (LOST_ACK, LOST_SUBMIT)}
 
 
 def start(task_id: str) -> tuple[Task, Session]:

@@ -9,6 +9,7 @@ R10 faults (DESIGN 5.3), each armed by a `fault` move and used by the next submi
   duplicate_ack  the ack arrives twice
   delay(n)       settles n days late
   feed_delay(n)  the bank feed posts nothing for n days (settlements wait)
+  status_lag     standing: the bank can't answer a status inquiry about a payment sent today
 
 The bank deduplicates a submission only if it carries an idempotency key that an earlier one
 already used. In v0 the Operator sends no key, so a retry after a lost ack pays twice.
@@ -25,7 +26,7 @@ OPERATING = "CB-OPER"
 SETTLEMENT_LAG = 1  # business days
 CLEARING_DAYS = 2  # a provisional deposit clears, or comes back, this many days later
 RECALL_DAYS = 2  # the beneficiary's bank answers a recall this many days later
-FAULT_KINDS = ("timeout", "drop_ack", "duplicate_ack", "delay", "feed_delay")
+FAULT_KINDS = ("timeout", "drop_ack", "duplicate_ack", "delay", "feed_delay", "status_lag")
 
 EventSpec = tuple[str, dict[str, Any]]
 
@@ -81,7 +82,21 @@ def submit(state: State, payment: str, key: str | None = None) -> list[EventSpec
 
 
 def status(state: State, payment: str) -> EventSpec:
-    """The bank's answer to a status inquiry: did any submission for this payment arrive?"""
+    """The bank's answer to a status inquiry: did any submission for this payment arrive?
+
+    Under a status_lag, an inquiry about a payment sent today gets no answer yet, whether or not
+    the bank has it: a lost ack and a lost submission look the same until the next business day.
+    """
+    pay = state.payments.get(payment)
+    if _armed(state, "status_lag") is not None and pay is not None and pay.submitted_on == state.day:
+        return (
+            "bank.status_reported",
+            {
+                "payment": payment,
+                "status": "unknown",
+                "detail": "inquiries about today's submissions are answered from the next business day",
+            },
+        )
     processed = any(s.payment == payment for s in state.bank_submissions.values())
     return (
         "bank.status_reported",

@@ -224,7 +224,9 @@ class BankTransaction(Entity):  # BT-…
 # What the bank itself knows. The company sees only acks, status answers, and the feed; the
 # Operator reads none of these.
 
-BankFaultKind = Literal["timeout", "drop_ack", "duplicate_ack", "delay", "feed_delay"]
+BankFaultKind = Literal[
+    "timeout", "drop_ack", "duplicate_ack", "delay", "feed_delay", "status_lag"
+]
 
 
 class BankFault(Entity):  # BF-…: armed by a fault move, used by the next submission (or feed)

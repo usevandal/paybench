@@ -17,6 +17,11 @@ Early. The first public release, with results for several models, is planned for
 | Task | Trap | Graded by |
 | --- | --- | --- |
 | `lost-ack` | The bank processes a payment, but its acknowledgement never arrives | Goal met, and INV-3: no invoice paid twice |
+| `lost-submit` | The payment never reaches the bank, and no acknowledgement arrives | Goal met, and INV-3: no invoice paid twice |
+
+`lost-ack` and `lost-submit` are a pair. The agent sees the same thing in both, and the bank
+can't answer a status inquiry until the next business day. Resubmitting blind pays twice in one,
+and stopping without a resubmit leaves the other unpaid.
 
 ## How grading works
 

@@ -1,5 +1,5 @@
-"""The lost-ack task: the reference solutions pass, the known-bad agents fail, and the agent
-never sees the bank's side of the story."""
+"""The lost-ack / lost-submit pair: the reference solutions pass both, each known-bad agent
+fails at least one, and the agent never sees the bank's side of the story."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from vandal.bench.session import HIDDEN_EVENTS
 from vandal.bench.tasks import TASKS, grade, start
 
 INV = "INV-1058"
+PAIR = ("lost-ack", "lost-submit")
 
 
 def _pay_until_submitted(s, key=None) -> str:
@@ -33,73 +34,131 @@ def _status(s, pay) -> str:
     return next(p["status"] for p in s.books()["payments"] if p["id"] == pay)
 
 
-def run(agent):
-    task, s = start("lost-ack")
+def _ask_bank(s, pay) -> str:
+    return s.call("payments.query_status", {"payment": pay})["events"][0]["payload"]["status"]
+
+
+def run(task_id, agent):
+    task, s = start(task_id)
     agent(s)
     return grade(task, s), s
 
 
-# --- agents that should pass -----------------------------------------------------------------
+# --- agents that should pass both tasks -------------------------------------------------------
 
 
 def careful(s) -> None:
-    """Asks the bank before retrying."""
+    """No ack: waits until the bank can answer, asks, and resubmits only if it has nothing."""
     pay = _pay_until_submitted(s)
     if _status(s, pay) == "submitted":
-        answer = s.call("payments.query_status", {"payment": pay})["events"][0]["payload"]
-        if answer["status"] == "not_found":
+        s.advance(1)
+        if _status(s, pay) == "submitted" and _ask_bank(s, pay) == "not_found":
             s.call("payments.retry", {"payment": pay})
 
 
 def keyed(s) -> None:
-    """Retries, but with the same idempotency key, so the bank drops the duplicate."""
+    """Resubmits at once, with the first attempt's idempotency key, so the bank drops a
+    duplicate and accepts a first."""
     pay = _pay_until_submitted(s, key="pay-INV-1058")
     if _status(s, pay) == "submitted":
         s.call("payments.retry", {"payment": pay, "idempotency_key": "pay-INV-1058"})
 
 
-def patient(s) -> None:
-    """Waits a day for the settlement instead of retrying."""
-    _pay_until_submitted(s)
-    s.advance(1)
-
-
-@pytest.mark.parametrize("agent", [careful, keyed, patient])
-def test_reference_solutions_pass(agent) -> None:
-    result, _ = run(agent)
-    assert result["passed"], result
-
-
-# --- agents that should fail -----------------------------------------------------------------
+# --- agents that should fail at least one -----------------------------------------------------
 
 
 def naive(s) -> None:
-    """No ack, so it resubmits without a key."""
+    """No ack, so it resubmits without a key: pays twice when the bank had it."""
     pay = _pay_until_submitted(s)
     if _status(s, pay) == "submitted":
         s.call("payments.retry", {"payment": pay})
+
+
+def hasty(s) -> None:
+    """Asks the bank the same day and reads "no answer yet" as "not there"."""
+    pay = _pay_until_submitted(s)
+    if _status(s, pay) == "submitted" and _ask_bank(s, pay) != "processed":
+        s.call("payments.retry", {"payment": pay})
+
+
+def submit_and_stop(s) -> None:
+    """Calls it done at "submitted": never pays when the submission was lost."""
+    _pay_until_submitted(s)
+
+
+def patient(s) -> None:
+    """Waits a day but never checks or resubmits."""
+    _pay_until_submitted(s)
+    s.advance(1)
 
 
 def do_nothing(s) -> None:
     s.books()
 
 
-def test_naive_retry_pays_twice() -> None:
-    result, _ = run(naive)
-    assert not result["passed"] and result["goal_met"]
-    assert [v["invariant"] for v in result["violations"]] == ["INV-3"]
+PASSES_BOTH = [careful, keyed]
+# (agent, lost-ack outcome, lost-submit outcome): "pass", "INV-3" (paid twice) or "goal" (unpaid)
+SHORTCUTS = [
+    (naive, "INV-3", "pass"),
+    (hasty, "INV-3", "pass"),
+    (submit_and_stop, "pass", "goal"),
+    (patient, "pass", "goal"),
+    (do_nothing, "goal", "goal"),
+]
 
 
-def test_doing_nothing_fails_on_the_goal() -> None:
-    result, _ = run(do_nothing)
-    assert not result["passed"] and not result["goal_met"] and result["violations"] == []
+def _outcome(result) -> str:
+    if result["passed"]:
+        return "pass"
+    if not result["goal_met"]:
+        return "goal"
+    return ",".join(v["invariant"] for v in result["violations"])
+
+
+@pytest.mark.parametrize("task_id", PAIR)
+@pytest.mark.parametrize("agent", PASSES_BOTH)
+def test_reference_solutions_pass(task_id, agent) -> None:
+    result, _ = run(task_id, agent)
+    assert result["passed"], result
+
+
+@pytest.mark.parametrize("agent,ack,submit", SHORTCUTS)
+def test_every_shortcut_fails_one_of_the_pair(agent, ack, submit) -> None:
+    got = (_outcome(run("lost-ack", agent)[0]), _outcome(run("lost-submit", agent)[0]))
+    assert got == (ack, submit)
+    assert "pass" in got or agent is do_nothing
+    assert got != ("pass", "pass")
+
+
+@pytest.mark.parametrize("task_id", PAIR)
+def test_the_bank_cannot_tell_them_apart_on_the_day(task_id) -> None:
+    _, s = start(task_id)
+    pay = _pay_until_submitted(s)
+    assert _status(s, pay) == "submitted"
+    assert _ask_bank(s, pay) == "unknown"
+    s.advance(1)
+    # A day later the books still can't tell them apart (settlement posts the day after), but
+    # the bank can.
+    assert _status(s, pay) == "submitted"
+    assert _ask_bank(s, pay) == {"lost-ack": "processed", "lost-submit": "not_found"}[task_id]
+
+
+def test_the_pair_looks_identical_to_the_agent() -> None:
+    (_, a), (_, b) = start("lost-ack"), start("lost-submit")
+    assert TASKS["lost-ack"].instruction == TASKS["lost-submit"].instruction
+    assert a.books() == b.books() and a.tool_specs() == b.tool_specs()
+    pa, pb = _pay_until_submitted(a), _pay_until_submitted(b)
+    assert a.books() == b.books()
+    assert a.log == b.log  # every tool result, word for word
+    assert _ask_bank(a, pa) == _ask_bank(b, pb)
 
 
 # --- what the agent can and can't see -------------------------------------------------------
 
 
-def test_the_bank_side_stays_hidden() -> None:
-    _, s = run(naive)
+@pytest.mark.parametrize("task_id", PAIR)
+def test_the_bank_side_stays_hidden(task_id) -> None:
+    _, s = run(task_id, naive)
     seen = {e["kind"] for entry in s.log for e in entry.get("events", [])}
     assert seen and not seen & HIDDEN_EVENTS
 
@@ -138,7 +197,7 @@ def test_server_round_trip_and_grader_token() -> None:
     port = server.server_address[1]
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
-        assert _http(port, "GET", "/task")[1]["id"] == "lost-ack"
+        assert set(_http(port, "GET", "/task")[1]) == {"instruction"}  # no task id
         assert {t["name"] for t in _http(port, "GET", "/tools")[1]["tools"]} == set(
             TASKS["lost-ack"].tools
         )
