@@ -125,11 +125,14 @@ class Session:
             out["events"] = events
         return out
 
-    def advance(self, days: int = 1) -> dict[str, Any]:
+    def advance(self, days: int = 1, by: str = "agent") -> dict[str, Any]:
         """Let business days pass: approvers answer, the bank settles, the clock ticks."""
         days = max(1, min(int(days), 10))
         run_world(self.run, self.tools, _Idle(), self.approver, days)
-        self.log.append({"day": self.state.day, "tool": "clock.advance", "args": {"days": days}})
+        entry: dict[str, Any] = {"day": self.state.day, "tool": "clock.advance", "args": {"days": days}}
+        if by != "agent":
+            entry["by"] = by  # not one of the agent's calls
+        self.log.append(entry)
         return {"ok": True, "day": self.state.day}
 
     # --- what the grader does ----------------------------------------------------------------

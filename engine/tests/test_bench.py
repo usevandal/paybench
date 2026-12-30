@@ -153,6 +153,15 @@ def test_the_pair_looks_identical_to_the_agent() -> None:
     assert _ask_bank(a, pa) == _ask_bank(b, pb)
 
 
+def test_calls_counts_only_the_agent() -> None:
+    task, s = start("lost-ack")
+    careful(s)
+    agent_calls = len(s.log)
+    result = grade(task, s)
+    assert result["calls"] == agent_calls
+    assert s.log[-1]["tool"] == "clock.advance" and s.log[-1]["by"] == "grader"
+
+
 # --- what the agent can and can't see -------------------------------------------------------
 
 

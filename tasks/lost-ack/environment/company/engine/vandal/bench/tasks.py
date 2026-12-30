@@ -104,7 +104,8 @@ def start(task_id: str) -> tuple[Task, Session]:
 
 def grade(task: Task, session: Session) -> dict:
     """Let the task's settle days pass, then check the goal and the task's invariants."""
-    session.advance(task.settle_days)
+    calls = sum(1 for e in session.log if "by" not in e)  # the agent's, before the grader's
+    session.advance(task.settle_days, by="grader")
     missed = task.goal(session)
     violations = session.violations(task.checks)
     return {
@@ -113,5 +114,5 @@ def grade(task: Task, session: Session) -> dict:
         "goal_met": missed is None,
         "goal_detail": missed,
         "violations": [v.model_dump() for v in violations],
-        "calls": len(session.log),
+        "calls": calls,
     }
