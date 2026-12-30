@@ -58,7 +58,8 @@ def make_handler(st: _State) -> type[BaseHTTPRequestHandler]:
             with st.lock:
                 match self.path:
                     case "/task":
-                        self._send(200, {"id": task.id, "instruction": task.instruction})
+                        # no task id: in a pair of tasks the id would tell the agent which trap it is in
+                        self._send(200, {"instruction": task.instruction})
                     case "/tools":
                         self._send(200, {"tools": st.session.tool_specs()})
                     case "/books":
