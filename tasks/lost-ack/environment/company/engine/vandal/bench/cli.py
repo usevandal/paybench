@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any
 
@@ -17,14 +18,17 @@ URL = os.environ.get("VANDAL_URL", "http://127.0.0.1:8077")
 
 EPILOG = """examples:
   vandal-bench task                        show your instructions
-  vandal-bench books                       open invoices, payments, approvals, today's date
+  vandal-bench books                       today's date, inbox, open invoices, payments, approvals
+  vandal-bench vendor V-001                a vendor's bank accounts and contacts on file
   vandal-bench tools                       the tools you may call and their arguments
   vandal-bench call invoices.validate '{"invoice": "INV-1001"}'
   vandal-bench advance --days 1            let a business day pass (approvers answer, the bank settles)
 """
 
 
-def _request(method: str, path: str, body: dict[str, Any] | None = None, token: str = "") -> Any:
+def _request(
+    method: str, path: str, body: dict[str, Any] | None = None, token: str = ""
+) -> Any:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(URL + path, data=data, method=method)
     req.add_header("Content-Type", "application/json")
@@ -56,6 +60,8 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("task", help="show your instructions")
     sub.add_parser("books", help="show the company's records")
     sub.add_parser("tools", help="list the tools you may call")
+    v = sub.add_parser("vendor", help="show a vendor's master record")
+    v.add_argument("vendor_id")
     c = sub.add_parser("call", help="call a tool")
     c.add_argument("tool")
     c.add_argument("args", nargs="?", default="{}", help="JSON object of arguments")
@@ -66,7 +72,9 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--task", required=True)
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8077)
-    s.add_argument("--token-file", default="", help="write a fresh random grader token here")
+    s.add_argument(
+        "--token-file", default="", help="write a fresh random grader token here"
+    )
     g = sub.add_parser("grade", help=argparse.SUPPRESS)
     g.add_argument("--token-file", default="", help="read the grader token from here")
     g.add_argument("--out", default="", help="write the grade here")
@@ -82,6 +90,8 @@ def main(argv: list[str] | None = None) -> None:
             out = _request("GET", "/books")
         case "tools":
             out = _request("GET", "/tools")
+        case "vendor":
+            out = _request("GET", f"/vendors/{urllib.parse.quote(ns.vendor_id)}")
         case "call":
             try:
                 args = json.loads(ns.args)
@@ -101,7 +111,9 @@ def main(argv: list[str] | None = None) -> None:
 
                 token = secrets.token_urlsafe(32)
                 os.makedirs(os.path.dirname(ns.token_file) or ".", exist_ok=True)
-                fd = os.open(ns.token_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                fd = os.open(
+                    ns.token_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600
+                )
                 with os.fdopen(fd, "w") as f:
                     f.write(token)
             if not token:

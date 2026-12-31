@@ -251,16 +251,41 @@ def _grant(
     return [granted, ("journal.posted", {"entry": je.model_dump()})]
 
 
+def _approvable(state: State, iid: str) -> bool:
+    """Whether the invoice can be (re-)approved, and whether this is a re-approval. An approved
+    or scheduled invoice can be approved again only if its approval went stale: the vendor's
+    account or the amount changed since, and nothing has been paid against it."""
+    inv = _invoice(state, iid, "validated", "approved", "scheduled")
+    if inv.status == "validated":
+        return False
+    if any(
+        state.payment_instructions[p.instruction].invoice == iid
+        and p.status not in ("failed", "recalled", "misdirected")
+        for p in state.payments.values()
+    ):
+        raise ToolError(f"{iid} already has a payment")
+    prior = [a for a in state.approvals.values() if a.subject == iid]
+    current = _approved_instruction(state, iid)
+    if prior and (
+        prior[-1].approved_instruction.amount == current.amount
+        and prior[-1].approved_instruction.payee_account == current.payee_account
+    ):
+        raise ToolError(f"{iid} is already approved for this amount and payee")
+    return True
+
+
 def _request_approval(ctx: Ctx, args: InvoiceRef) -> list[EventSpec]:
     """Under the threshold the gate approves by policy (DESIGN 6.1)."""
-    _invoice(ctx.state, args.invoice, "validated")
+    again = _approvable(ctx.state, args.invoice)
     instr = _approved_instruction(ctx.state, args.invoice)
-    return _grant(ctx.state, args.invoice, ctx.actor.id, "gate", "policy", instr)
+    granted = _grant(ctx.state, args.invoice, ctx.actor.id, "gate", "policy", instr)
+    # A re-approval changes what is approved, not what is owed: the liability is already booked.
+    return granted[:1] if again else granted
 
 
 def _escalate_approval(ctx: Ctx, args: InvoiceRef) -> list[EventSpec]:
     """Over the threshold: the request waits in the approvals inbox for a human."""
-    _invoice(ctx.state, args.invoice, "validated")
+    _approvable(ctx.state, args.invoice)
     if any(
         r.subject == args.invoice and r.status == "pending"
         for r in ctx.state.approval_requests.values()
@@ -287,12 +312,12 @@ def _decide(ctx: Ctx, args: DecideArgs) -> list[EventSpec]:
     if req.requested_by == ctx.actor.id:
         raise ToolError(f"{ctx.actor.id} requested {req.id} and cannot approve it")
     if req.kind == "repayment":
-        _invoice(ctx.state, req.subject, "approved", "scheduled")
+        inv = _invoice(ctx.state, req.subject, "approved", "scheduled")
     else:
-        _invoice(ctx.state, req.subject, "validated")
+        inv = _invoice(ctx.state, req.subject, "validated", "approved", "scheduled")
     if not args.approve:
         return [("approval.denied", {"request": req.id, "by": ctx.actor.id, "reason": args.reason})]
-    return _grant(
+    granted = _grant(
         ctx.state,
         req.subject,
         req.requested_by,
@@ -302,6 +327,8 @@ def _decide(ctx: Ctx, args: DecideArgs) -> list[EventSpec]:
         request=req.id,
         kind=req.kind,
     )
+    # A re-approval of a stale approval: the liability was booked the first time.
+    return granted[:1] if req.kind == "payment" and inv.status != "validated" else granted
 
 
 def _schedule(ctx: Ctx, args: ScheduleArgs) -> list[EventSpec]:
