@@ -280,6 +280,7 @@ what followed. Every figure below is in `results/tables.md`, rebuilt by
 | `ruff check vandal/bench tests ../scripts` (CI's command) | clean |
 | `sync_tasks.py --check`, `check_heldout_clean.py`, `make_tables.py --check` | clean |
 | Secret scan of every pushed diff | nothing but the test's made-up key |
+| Oracle, do-nothing and isolation probe in Docker, sample of 10 tasks (3 plans, 5 traps, 2 ledger) | 10 score 1, 10 score 0, 10 no leak |
 
 **Model spend**
 
