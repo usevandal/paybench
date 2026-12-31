@@ -15,8 +15,7 @@ from pathlib import Path
 KEEP = ("task_name", "trial_name", "task_checksum", "agent_info", "agent_result", "started_at", "finished_at")
 
 
-def main() -> None:
-    jobs, to = Path(sys.argv[1]), Path(sys.argv[2])
+def copy(jobs: Path, to: Path) -> int:
     n = 0
     for result in sorted(jobs.rglob("result.json")):
         r = json.loads(result.read_text())
@@ -33,7 +32,12 @@ def main() -> None:
             if src.exists():
                 shutil.copy(src, out / "artifacts" / "out" / name)
         n += 1
-    print(f"{n} trials copied to {to}")
+    return n
+
+
+def main() -> None:
+    jobs, to = Path(sys.argv[1]), Path(sys.argv[2])
+    print(f"{copy(jobs, to)} trials copied to {to}")
 
 
 if __name__ == "__main__":
