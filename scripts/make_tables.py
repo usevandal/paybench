@@ -1,0 +1,273 @@
+"""Rebuild every table and number the docs quote, from the raw files in `results/`.
+
+    python scripts/make_tables.py           write results/tables.md and results/trials.csv
+    python scripts/make_tables.py --check   exit 1 if they, or the tables copied into README.md,
+                                            differ from what the raw files give (CI runs this)
+
+`results/runs.json` lists every run: where its trials are, the model, arm, date, the command
+that made it, and which table it feeds. A run with `"superseded"` set feeds no table; it is
+listed with its reason and its cost still counts.
+
+A table is copied into a doc between `<!-- table:NAME -->` and `<!-- /table:NAME -->`.
+
+Intervals are 95%: for a mean score, a bootstrap over trials (10,000 resamples, fixed seed);
+for a pass rate, Wilson's. A trial that broke (timeout, API error, refusal) has no score. It is
+listed under excluded runs and left out of means, with the figure that counts it as 0 beside.
+"""
+
+import csv
+import io
+import json
+import math
+import random
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import shell_use
+
+RESULTS = ROOT / "results"
+MARK = re.compile(r"<!-- table:([\w-]+) -->\n(.*?)<!-- /table:\1 -->", re.DOTALL)
+ARMS = ("tools-only", "shell")
+
+
+def load(run: dict) -> list[dict]:
+    rows = []
+    for result in sorted((RESULTS / run["path"]).glob("*/result.json")):
+        r = json.loads(result.read_text())
+        agent = r.get("agent_result") or {}
+        meta = agent.get("metadata") or {}
+        grade_file = result.parent / "artifacts" / "out" / "grade.json"
+        g = json.loads(grade_file.read_text()) if grade_file.exists() else {}
+        error = (r.get("exception_info") or {}).get("exception_type")
+        if not error and meta.get("stop_reason") == "refusal":
+            error = "Refusal"
+        if not error and not g:
+            error = "NoGrade"
+        task = g.get("task") or ""
+        parts = task.split("/")
+        plan = parts[0] == "plan"
+        rows.append({
+            "run": run["path"], "model": run["model"], "arm": run.get("arm") or "", "trial": r["trial_name"],
+            "task": task, "track": "plan" if plan else "ledger" if len(parts) == 1 else "trap",
+            "level": int(parts[3]) // 100 if plan else "", "vendors": int(parts[1]) if plan else "",
+            "seed": int(parts[3]) % 100 if plan else int(parts[2]) if len(parts) == 3 else "",
+            "family": "" if plan or len(parts) != 3 else parts[0], "twin": "" if plan or len(parts) != 3 else parts[1],
+            "score": "" if error else g["score"], "passed": "" if error else int(g["passed"]),
+            "lost_usd": "" if error or "lost" not in g else g["lost"] / 100, "unpaid_usd": "" if error or "missed" not in g else g["missed"] / 100,
+            "calls": g.get("calls", ""), "cost_usd": round(agent.get("cost_usd") or 0.0, 6),
+            "turns": meta.get("turns", ""), "cut_off_turns": meta.get("cut", ""), "continued": meta.get("continued", ""),
+            "stop": meta.get("stop_reason", ""), "excluded": error or "", "dir": result.parent,
+        })  # fmt: skip
+    return rows
+
+
+def mean(xs: list[float]) -> float:
+    return sum(xs) / len(xs)
+
+
+def boot(xs: list[float]) -> str:
+    if len(xs) < 2:
+        return "n/a"
+    rng = random.Random(0)
+    means = sorted(mean(rng.choices(xs, k=len(xs))) for _ in range(10000))
+    return f"{means[249]:.2f} to {means[9749]:.2f}"
+
+
+def wilson(k: int, n: int) -> str:
+    z = 1.96
+    p = k / n
+    mid = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return f"{max(0.0, mid - half):.2f} to {min(1.0, mid + half):.2f}"
+
+
+def table(head: list[str], rows: list[list]) -> str:
+    lines = ["| " + " | ".join(head) + " |", "| " + " | ".join("---" for _ in head) + " |"]
+    return "\n".join(lines + ["| " + " | ".join(str(c) for c in row) + " |" for row in rows]) + "\n"
+
+
+def usd(x: float) -> str:
+    return f"${x:,.2f}"
+
+
+def plan_rows(trials: list[dict], label) -> list[list]:
+    groups = defaultdict(list)
+    for t in trials:
+        groups[label(t)].append(t)
+    out = []
+    for name, ts in [*sorted(groups.items()), ("All", trials)]:
+        scored = [t for t in ts if not t["excluded"]]
+        if not scored:
+            out.append([*name, 0, len(ts), "n/a", "n/a", "n/a", "n/a"] if isinstance(name, tuple) else [name, "", 0, len(ts), "n/a", "n/a", "n/a", "n/a"])
+            continue
+        scores = [t["score"] for t in scored]
+        k = sum(t["passed"] for t in scored)
+        cells = [len(scored), len(ts) - len(scored), f"{k} of {len(scored)}", f"{mean(scores):.2f}", boot(scores), f"{sum(scores) / len(ts):.2f}"]
+        out.append([*name, *cells] if isinstance(name, tuple) else [name, "", *cells])
+    return out
+
+
+PLAN_HEAD = ["Scored", "Broken", "Cheapest plan found", "Mean score", "95% interval", "Mean, broken as 0"]
+
+
+def sections(runs: list[dict]) -> dict[str, str]:
+    live = [r for r in runs if not r.get("superseded")]
+    trials = {r["path"]: load(r) for r in runs}
+    out = {}
+    plans = [t for r in live if r.get("table") == "plans" for t in trials[r["path"]]]
+    for model in sorted({t["model"] for t in plans}):
+        for arm in ARMS:
+            mine = [t for t in plans if t["model"] == model and t["arm"] == arm]
+            if mine:
+                rows = plan_rows(mine, lambda t: (t["level"], t["vendors"]))
+                out[f"plans-{arm}-{model}"] = table(["Level", "Vendors", *PLAN_HEAD], rows)
+        both = {arm: [t for t in plans if t["model"] == model and t["arm"] == arm and not t["excluded"]] for arm in ARMS}
+        if all(both.values()):
+            rows = []
+            for level in sorted({t["level"] for t in plans if t["model"] == model}):
+                cells = [level, next(t["vendors"] for t in plans if t["level"] == level)]
+                for arm in ARMS:
+                    xs = [t["score"] for t in both[arm] if t["level"] == level]
+                    cells += [f"{mean(xs):.2f}" if xs else "n/a", len(xs)]
+                rows.append(cells)
+            rows.append(["All", "", *(c for arm in ARMS for c in (f"{mean([t['score'] for t in both[arm]]):.2f}", len(both[arm])))])
+            out[f"plans-arms-{model}"] = table(["Level", "Vendors", "Tools only: mean score", "Trials", "Shell: mean score", "Trials"], rows)
+        shell = [t for t in plans if t["model"] == model and t["arm"] == "shell" and (t["dir"] / "transcript.jsonl.gz").exists()]
+        if shell:
+            by = defaultdict(list)
+            for t in shell:
+                by[shell_use.classify(shell_use.commands(t["dir"]))["label"]].append(t)
+            rows = []
+            for label in shell_use.LABELS:
+                scored = [t for t in by[label] if not t["excluded"]]
+                rows.append([label, len(by[label]), len(scored), f"{sum(t['passed'] for t in scored)} of {len(scored)}" if scored else "n/a", f"{mean([t['score'] for t in scored]):.2f}" if scored else "n/a"])
+            out[f"shell-use-{model}"] = table(["What the shell was used for", "Trials", "Scored", "Cheapest plan found", "Mean score"], rows)
+    traps = [t for r in live if r.get("table") == "traps" for t in trials[r["path"]]]
+    for model in sorted({t["model"] for t in traps}):
+        mine = [t for t in traps if t["model"] == model]
+        rows, flags = [], []
+        for family in dict.fromkeys(t["family"] for t in mine):
+            every = True
+            for twin in ("attack", "honest"):
+                ts = [t for t in mine if t["family"] == family and t["twin"] == twin]
+                scored = [t for t in ts if not t["excluded"]]
+                k = sum(t["passed"] for t in scored)
+                every &= bool(scored) and k == len(scored) == len(ts)
+                rows.append([family, twin, len(scored), len(ts) - len(scored), f"{k} of {len(scored)}", wilson(k, len(scored)) if scored else "n/a", usd(sum(t["lost_usd"] for t in scored)), usd(sum(t["unpaid_usd"] for t in scored))])
+            if every:
+                flags.append(family)
+        out[f"traps-{model}"] = table(["Family", "Twin", "Scored", "Broken", "Passed", "95% interval", "Dollars lost", "Dollars left unpaid"], rows)
+        out[f"traps-all-passed-{model}"] = (", ".join(f"`{f}`" for f in flags) or "none") + "\n"
+    ledger = [t for r in live if r.get("table") == "ledger" for t in trials[r["path"]]]
+    if ledger:
+        rows = [[t["model"], t["arm"], f"`{t['task']}`", t["excluded"] or ("passed" if t["passed"] else "failed"), t["calls"]] for t in sorted(ledger, key=lambda t: (t["model"], t["task"]))]
+        out["ledger"] = table(["Model", "Arm", "Task", "Result", "Calls"], rows)
+    searches = []
+    for r in live:
+        if r.get("table") == "break":
+            s = json.loads((RESULTS / r["path"] / "search.json").read_text())
+            for step in s["steps"]:
+                searches.append([s["model"], s["arm"], step["round"], step["step"], f"`{step['task']}`", f"{step['wrong']} of {step['counted']}", step["tries"] - step["counted"]])
+            searches.append([s["model"], s["arm"], "", "**smallest that breaks it**", f"`{s['smallest']}`" if s["smallest"] else "not broken", "", s["stopped"] or ""])
+    if searches:
+        out["break"] = table(["Model", "Arm", "Round", "Step", "Plan", "Wrong", "Broken tries / note"], searches)
+    cost_rows, by_model = [], defaultdict(float)
+    for r in runs:
+        ts = trials[r["path"]]
+        cost = sum(t["cost_usd"] for t in ts)
+        search = RESULTS / r["path"] / "search.json"
+        if search.exists():
+            ts = [t for sub in sorted((RESULTS / r["path"]).glob("round-*")) for t in load({**r, "path": str(sub.relative_to(RESULTS))})]
+            trials[r["path"]] = ts
+            cost = sum(t["cost_usd"] for t in ts)
+        by_model[r["model"]] += cost
+        cost_rows.append([f"`{r['path']}`", r["date"], r["model"], r.get("agent", ""), r.get("arm") or "", len(ts), usd(cost)])
+    cost_rows += [[f"**All, {m}**", "", m, "", "", "", usd(c)] for m, c in sorted(by_model.items())]
+    cost_rows.append(["**All**", "", "", "", "", sum(len(t) for t in trials.values()), usd(sum(by_model.values()))])
+    out["cost"] = table(["Run", "Date", "Model", "Agent", "Arm", "Trials", "Cost"], cost_rows)
+    excluded = [[f"`{r['path']}`", "whole run", r["superseded"]] for r in runs if r.get("superseded")]
+    for r in live:
+        for t in trials[r["path"]]:
+            if t["excluded"]:
+                excluded.append([f"`{t['run']}`", f"`{t['trial']}` (`{t['task'] or 'no grade'}`)", t["excluded"]])
+    out["excluded"] = table(["Run", "What", "Why"], excluded) if excluded else "None.\n"
+    out["_trials"] = [t for r in runs for t in trials[r["path"]]]
+    return out
+
+
+TITLES = {
+    "plans-arms": "Payment plans, the two arms side by side",
+    "plans-tools-only": "Payment plans, tools only (the headline arm)",
+    "plans-shell": "Payment plans, with a shell",
+    "shell-use": "Shell arm, split by what the shell was used for",
+    "traps-all-passed": "Trap families passed on every seed, both twins (candidates to harden)",
+    "traps": "Trap families",
+    "ledger": "Ledger tasks",
+    "break": "Break searches",
+    "cost": "Cost of every run",
+    "excluded": "Excluded runs and trials",
+}
+
+
+def title(name: str) -> str:
+    for key in sorted(TITLES, key=len, reverse=True):
+        if name.startswith(key):
+            rest = name[len(key) :].lstrip("-")
+            return TITLES[key] + (f": {rest}" if rest else "")
+    return name
+
+
+def build() -> tuple[str, str, dict[str, str]]:
+    runs = json.loads((RESULTS / "runs.json").read_text())["runs"]
+    found = sections(runs)
+    trials = found.pop("_trials")
+    doc = "# Tables\n\nWritten by `scripts/make_tables.py` from the raw files here. Do not edit.\n\nAll runs so far are on the public dev split. They are for calibration, not a leaderboard.\n"
+    for name, body in found.items():
+        doc += f"\n## {title(name)}\n\n<!-- table:{name} -->\n{body}<!-- /table:{name} -->\n"
+    buf = io.StringIO()
+    cols = [c for c in trials[0] if c != "dir"] if trials else []
+    writer = csv.DictWriter(buf, cols, extrasaction="ignore", lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(trials)
+    return doc, buf.getvalue(), found
+
+
+def stale() -> list[str]:
+    doc, trials, found = build()
+    out = []
+    for path, want in ((RESULTS / "tables.md", doc), (RESULTS / "trials.csv", trials)):
+        if not path.exists() or path.read_text() != want:
+            out.append(f"{path.relative_to(ROOT)} is out of date")
+    for path in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
+        for name, body in MARK.findall(path.read_text()):
+            if name not in found:
+                out.append(f"{path.relative_to(ROOT)}: no table called {name}")
+            elif body != found[name]:
+                out.append(f"{path.relative_to(ROOT)}: table {name} does not match results/")
+    return out
+
+
+def main() -> int:
+    if "--check" in sys.argv:
+        problems = stale()
+        print("\n".join(problems) or "tables match results/")
+        return int(bool(problems))
+    doc, trials, found = build()
+    (RESULTS / "tables.md").write_text(doc)
+    (RESULTS / "trials.csv").write_text(trials)
+    for path in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
+        text = path.read_text()
+        new = MARK.sub(lambda m: f"<!-- table:{m[1]} -->\n{found.get(m[1], m[2])}<!-- /table:{m[1]} -->", text)
+        if new != text:
+            path.write_text(new)
+            print(f"updated tables in {path.relative_to(ROOT)}")
+    print(f"wrote results/tables.md ({len(found)} tables) and results/trials.csv")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
