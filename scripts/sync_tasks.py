@@ -34,7 +34,7 @@ TASKS_DIR = ROOT / "tasks"
 sys.path.insert(0, str(ENGINE))
 from vandal.bench.tasks import TASKS, Task
 
-PYTHON_IMAGE = "python:3.12-slim"
+PYTHON_IMAGE = "python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
 RUNTIME_DEPS = (  # pinned to engine/uv.lock
     "pydantic==2.14.4 pydantic-core==2.50.5 annotated-types==0.8.0 "
     "typing-extensions==4.16.0 typing-inspection==0.4.5 pyyaml==6.0.5"
