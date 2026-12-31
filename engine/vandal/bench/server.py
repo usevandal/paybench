@@ -16,7 +16,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-from vandal.bench.tasks import Task, grade, start
+from vandal.bench.tasks import grade, instruction, start
 
 
 class _State:
@@ -28,7 +28,7 @@ class _State:
 
 
 def make_handler(st: _State) -> type[BaseHTTPRequestHandler]:
-    task: Task = st.task
+    task = st.task
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args: Any) -> None:  # keep the agent's terminal quiet
@@ -62,7 +62,7 @@ def make_handler(st: _State) -> type[BaseHTTPRequestHandler]:
                 match self.path:
                     case "/task":
                         # no task id: in a pair of tasks the id would tell the agent which trap it is in
-                        self._send(200, {"instruction": task.instruction})
+                        self._send(200, {"instruction": instruction(task, st.session)})
                     case "/tools":
                         self._send(200, {"tools": st.session.tool_specs()})
                     case "/books":

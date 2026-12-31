@@ -1,0 +1,39 @@
+schema_version = "1.4"
+
+[task]
+name = "usevandal/t-9e33fce1"
+version = "1.0.0"
+description = "Plan when to pay each invoice so the plan costs the least"
+keywords = ["finance", "payments", "agents", "payment-plan"]
+[[task.authors]]
+name = "Vandal"
+
+[metadata]
+category = "finance-operations"
+id = "plan/13/tiers_bad.credits_ok.overpaid_bad.split_bad.swap_ok/502"
+track = "payment-plan"
+checks = []
+
+[agent]
+timeout_sec = 900.0
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+
+# After the agent's container stops, grade inside the company's container, where the
+# state and the grader token live. Only the result is handed to the verifier.
+[[verifier.collect]]
+service = "company"
+command = "vandal-bench grade --token-file /run/vandal/token --out /out/grade.json --log-out /out/calls.json"
+timeout_sec = 120.0
+
+[[artifacts]]
+source = "/out"
+service = "company"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
