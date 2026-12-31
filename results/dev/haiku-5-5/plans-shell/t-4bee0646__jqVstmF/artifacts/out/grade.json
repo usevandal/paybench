@@ -1,0 +1,13 @@
+{
+  "task": "plan/11/tiers_bad.overpaid_bad.split_ok.swap_ok/404",
+  "passed": false,
+  "lost": 244661,
+  "missed": 0,
+  "failures": [
+    "wrong_amount:INV-539",
+    "wrong_amount:INV-536"
+  ],
+  "score": 0.0,
+  "left": 0,
+  "calls": 73
+}

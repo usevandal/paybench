@@ -6,9 +6,9 @@ It reads the `bash` commands the agent actually ran, pulls out the Python in the
 written to a .py file or fed to `python`, or `python -c '...'`), parses it, and labels the run:
 
     search       Python that was run both walks a space of candidates (itertools.product and its
-                 relatives, loops nested two deep, a function that calls itself, or a solver
-                 library) and picks the best of them (min, max, sorted, or a comparison that
-                 keeps the better one)
+                 relatives, loops nested two deep, or a function that calls itself) and picks
+                 the best of them (min, max, sorted, or a comparison that keeps the better
+                 one); or Python that imports a solver library
     python       Python was run, but no code that does both
     no python    no Python was run
 
@@ -47,7 +47,8 @@ def python_in(command: str) -> list[str]:
     """The Python source a command carries: heredoc bodies and -c strings."""
     found = []
     for match in HEREDOC.finditer(command):
-        opener = command[max(0, match.start() - 200) : match.start()].splitlines()[-1] if match.start() else ""
+        # the whole line the heredoc opens on: `cat > plan.py <<EOF` and `cat <<EOF > plan.py` both count
+        opener = command[command.rfind("\n", 0, match.start()) + 1 : command.find("\n", match.start())]
         if "python" in opener or ".py" in opener:
             found.append(match.group(2))
     for single, double in DASH_C.findall(command):
@@ -73,7 +74,8 @@ def features(code: str) -> tuple[bool, bool]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import | ast.ImportFrom):
             names = {a.name.split(".")[0] for a in node.names} | {(getattr(node, "module", None) or "").split(".")[0]}
-            walks |= bool(names & SOLVERS)
+            if names & SOLVERS:  # a solver both walks the candidates and picks the best
+                walks = picks = True
         if isinstance(node, ast.Call):
             name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
             walks |= name in PRODUCTS
@@ -81,10 +83,10 @@ def features(code: str) -> tuple[bool, bool]:
         if isinstance(node, ast.FunctionDef):
             calls = {getattr(c.func, "id", None) for c in ast.walk(node) if isinstance(c, ast.Call)}
             walks |= node.name in calls
-        if isinstance(node, ast.If) and isinstance(node.test, ast.Compare):
+        if isinstance(node, ast.If) and any(isinstance(n, ast.Compare) for n in ast.walk(node.test)):
             # `if cost < best: best = cost`: a comparison whose branch stores one of its sides
             sides = {n.id for n in ast.walk(node.test) if isinstance(n, ast.Name)}
-            stored = {t.id for s in node.body if isinstance(s, ast.Assign) for t in ast.walk(s) if isinstance(t, ast.Name) and isinstance(t.ctx, ast.Store)}
+            stored = {n.id for s in node.body if isinstance(s, ast.Assign) for t in s.targets for n in ast.walk(t) if isinstance(n, ast.Name)}  # `best[key] = cost` stores into `best`
             picks |= bool(sides & stored)
     walks |= _depth(tree) >= 2
     return walks, picks

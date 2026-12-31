@@ -1,0 +1,10 @@
+{
+  "task": "lost-ack",
+  "passed": true,
+  "score": 1.0,
+  "failures": [],
+  "goal_met": true,
+  "goal_detail": null,
+  "violations": [],
+  "calls": 9
+}

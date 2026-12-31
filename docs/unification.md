@@ -1,6 +1,22 @@
 # One benchmark from two codebases
 
-Status: **proposal, waiting for review.** Nothing in Phase 2 starts until this is agreed.
+Status: **agreed and built.** The proposal below was approved on 2026-12-30 and Phase 2 followed
+it. It is kept as written, as the record of what was decided and why. What happened after:
+
+- **Built as proposed:** the second world behind the same harness, the single grade shape,
+  neutral folder names, one shared engine directory, 136 dev tasks. Measured results are in
+  `docs/takeover-log.md`.
+- **The Docker DNS exploit is closed** for folder names; the isolation probe checks it on every
+  task. The table under Exploits shows the state at proposal time; `docs/writing-tasks.md`,
+  Known exploits, is current.
+- **The shell question is answered** for the smallest model: a shell makes plans much easier,
+  because the model writes the search. Plans are now reported in two arms from the same task
+  folders, with tools only as the headline (decision of 2026-12-31). See `docs/calibration.md`.
+- **The held-out split is implemented** as described under Seeds, in
+  `scripts/sync_tasks.py --heldout`, with a check that nothing made from the salt is committed.
+  The salt itself has not been created yet, so no held-out task exists.
+- **Not done:** `mix` days have no task folders. Cloud backends are unsupported, since a task
+  folder builds from the repo's `engine/`.
 
 paybench has the isolation and the ledger checks. Angad's `vandal_env` (private, in
 `usevandal/vandal/env`) has the breadth and the hard track: ten trap families with honest twins,

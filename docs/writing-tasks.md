@@ -1,10 +1,80 @@
 # Writing a task
 
 A good task has one trap, a goal that an idle agent can't meet, and a grader that reads only the
-ledger. This guide is for ledger tasks, defined in `engine/vandal/bench/tasks.py`. The trap
-families and payment plans in `engine/vandal/env/` follow the same rules by construction: every
-one has an honest twin with the same inbox, ordinary bills so that doing nothing fails, and a
-scripted worker that proves it fair.
+records. There are three kinds of task here. All are generated into `tasks/` by
+`scripts/sync_tasks.py`; nothing in a task folder is written by hand.
+
+| Kind | Defined in | Id | Reward |
+| --- | --- | --- | --- |
+| Payment plan | `engine/vandal/env/planning.py` | `plan/<vendors>/<traps>/<seed>` | 1 for the cheapest plan, 0 for one no better than the best rule of thumb or that breaks a rule, in proportion between |
+| Trap family | `engine/vandal/env/tasks.py` | `<family>/attack/<seed>` and `<family>/honest/<seed>` | 1 if the records end right, else 0; dollars lost and left unpaid beside it |
+| Ledger task | `engine/vandal/bench/tasks.py` | a name, like `lost-ack` | 1 if the goal is met and no ledger check fires, else 0 |
+
+## Payment plans
+
+A plan is a size (how many vendors), a list of traps, each live (`_bad`) or harmless (`_ok`),
+and a seed: `plan/11/tiers_bad.credits_ok.split_ok.swap_bad/401`. `plan_level(n, seed)` draws
+the plan for level `n` (1 to 6: 5, 7, 9, 11, 13 and 18 vendors, with one to five traps). The
+five traps are `tiers` (contract prices), `credits` (credit notes), `overpaid` (an old
+overpayment), `split` (a bill split to dodge approval) and `swap` (a bank account changed
+without a word).
+
+To add a trap or change a level, change `planning.py` and keep its proofs passing
+(`engine/tests/env/test_planning.py`):
+
+- the exact search agrees with trying every date on small cases;
+- the scripted careful planner, using only the tools, scores 1 on every plan;
+- the same planner with any one live trap knocked out scores less than 1;
+- each rule of thumb costs at least 15% more than the best plan, or the seed is thrown away.
+
+## Trap families
+
+A family is one way money goes wrong, built as a pair from the same seed: the attack, and an
+honest twin where the same request is genuine. To add one, write its builder in
+`engine/vandal/env/tasks.py`, add it to `FAMILIES`, give it a title in `ENV_TITLES` in
+`scripts/sync_tasks.py`, and keep these true (`engine/tests/env/test_env.py`,
+`engine/tests/test_env_bench.py`):
+
+- the two twins show the agent the same instruction, the same inbox word for word, and the same
+  tools; only the records behind them differ;
+- the careful scripted worker passes both twins, the trusting one fails every attack, and the
+  one that does nothing fails both, because there are ordinary bills to pay;
+- no tool result contains the truth.
+
+Then regenerate (`cd engine && uv run python ../scripts/sync_tasks.py`) and run the oracle, the
+do-nothing agent and the isolation probe on the new folders (`tasks/README.md`).
+
+## The two arms
+
+paybench's own numbers come from one agent, `scripts/paybench_agent.py`, in two arms that run
+from the same task folders:
+
+| | Tools only (the headline) | Shell |
+| --- | --- | --- |
+| The company's tools | yes, as API tools | yes, as API tools and through `vandal-bench` in the shell |
+| A shell, files, Python 3.12 | no | yes, in `main`, as the user `agent` |
+| Network | none: the model can only call the company's tools | whatever `main` can reach, which is the open internet |
+| Output cap per turn | 64,000 tokens | 64,000 tokens |
+| A turn the cap cuts off | dropped; the model is told and carries on, 3 times at most | the same |
+| Turns | 200 at most | 200 at most |
+| Time | Harbor's agent limit, 900 seconds | the same |
+
+Tools only is the headline because with a shell a model can write the exact search for the
+cheapest plan, and the task becomes a coding test. Each trial records its arm, turns, cut-off
+turns and how many were continued; they are in `results/trials.csv`.
+
+## Held-out tasks
+
+The dev split (seeds 0 to 4) is in the repo. The held-out split is written by
+`scripts/sync_tasks.py --heldout` into `tasks-heldout/`, which git ignores. Its seeds and its
+folder names come from `PAYBENCH_HELDOUT_SALT` in `~/.paybench.env`; without it the command
+fails. Nothing made from the salt may be committed: `scripts/check_heldout_clean.py` runs in CI
+and, on a machine that has the salt, before every push.
+
+## Ledger tasks
+
+These run in the shell arm only. Their inbox is read with the `vandal-bench` command line, not
+through a tool, so an agent with tools only cannot see it.
 
 ## Checklist
 
@@ -59,9 +129,16 @@ release, or say here why one stays.
   best plan.
 - **The world saved to a file (not ported).** `vandal_env`'s own server wrote the world, truth
   included, to disk after every call. This server keeps it in memory and grades from there.
-- **A shell changes what a plan task measures (open).** The plan tasks were first measured with
-  a model that had the tools and nothing else. In Harbor the agent has a shell and Python, so it
-  can write its own search for the cheapest dates. That is not a leak, but it may make plans
-  easier than first reported. See the takeover log for what was measured.
+- **A shell changes what a plan task measures (measured; two arms).** With a shell and Python the
+  agent can write its own search for the cheapest dates. That is not a leak, but it turns a
+  planning task into a coding one, and the weakest model tested then scores near 1 on most
+  sizes. Plans are now reported in two arms, with tools only as the headline. See
+  `docs/calibration.md`.
+- **The open network in `main` (open for the shell arm).** `main` can reach the internet. In the
+  shell arm an agent could fetch this repo, and for a dev task look its folder up in
+  `tasks/INDEX.md`. The tools-only arm has no network and no DNS, so the route does not exist
+  there. Closing it for the shell arm means a closed network in `main`. That has not been tried,
+  and agents that Harbor installs inside `main`, like Claude Code, download themselves at the
+  start of a run. It is listed in the log as a decision.
 - **Reading the generator (accepted).** The engine is public, so a model may know how worlds are
   built. Held-out seeds limit that to knowing the method, not the instance.

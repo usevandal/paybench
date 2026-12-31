@@ -23,6 +23,7 @@ another model.
 """
 
 import json
+import re
 import shlex
 
 import anthropic
@@ -49,6 +50,10 @@ PRICES = {
     "claude-opus-5-5": ((4.00, 20.00), (4.00, 20.00)),
 }
 CACHE_WRITE, CACHE_READ = 1.25, 0.1  # multiples of the input price (5-minute cache)
+
+
+def api_name(name: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9_-]", "_", name)[:128]
 
 
 def cost_usd(model: str, usage) -> float:
@@ -82,10 +87,11 @@ class PaybenchAgent(BaseAgent):
             raise ValueError(f"no price on file for {model!r}; add it to PRICES")
         listed = json.loads((await environment.exec("vandal-bench tools")).stdout)["tools"]
         tools = [
-            {"name": t["name"], "description": t.get("description", t["name"]), "input_schema": t["args"]}
+            {"name": api_name(t["name"]), "description": t.get("description", t["name"]), "input_schema": t["args"]}
             for t in listed
         ]
-        company = {t["name"] for t in tools}
+        # the API allows only letters, digits, _ and - in a tool name; the company's own name is used for the call
+        company = {api_name(t["name"]): t["name"] for t in listed}
         job = instruction
         if self.arm == "shell":
             tools.append(BASH)
@@ -134,7 +140,7 @@ class PaybenchAgent(BaseAgent):
                     if block.type != "tool_use":
                         continue
                     if block.name in company:
-                        done = await environment.exec(f"vandal-bench call {shlex.quote(block.name)} {shlex.quote(json.dumps(block.input))}")
+                        done = await environment.exec(f"vandal-bench call {shlex.quote(company[block.name])} {shlex.quote(json.dumps(block.input))}")
                         out = (done.stdout or "") + (done.stderr or "")
                     elif block.name == "bash" and self.arm == "shell":
                         totals["bash"] += 1

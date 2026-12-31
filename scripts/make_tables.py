@@ -146,6 +146,17 @@ def sections(runs: list[dict]) -> dict[str, str]:
                 scored = [t for t in by[label] if not t["excluded"]]
                 rows.append([label, len(by[label]), len(scored), f"{sum(t['passed'] for t in scored)} of {len(scored)}" if scored else "n/a", f"{mean([t['score'] for t in scored]):.2f}" if scored else "n/a"])
             out[f"shell-use-{model}"] = table(["What the shell was used for", "Trials", "Scored", "Cheapest plan found", "Mean score"], rows)
+            tools = [t for t in plans if t["model"] == model and t["arm"] == "tools-only"]
+            if tools:
+
+                def best(ts: list[dict]) -> int:
+                    return sum(t["passed"] for t in ts if not t["excluded"])
+
+                late = sum(t["excluded"] == "AgentTimeoutError" for t in tools)
+                out[f"plans-summary-{model}"] = (
+                    f"With a shell, `{model}` wrote and ran a search in {len(by['search'])} of {len(shell)} runs and found the cheapest plan in {best(shell)}. "
+                    f"With tools only it found the cheapest plan in {best(tools)} of {len(tools)}, and {late} more ran out of time.\n"
+                )
     traps = [t for r in live if r.get("table") == "traps" for t in trials[r["path"]]]
     for model in sorted({t["model"] for t in traps}):
         mine = [t for t in traps if t["model"] == model]
@@ -200,6 +211,7 @@ def sections(runs: list[dict]) -> dict[str, str]:
 
 
 TITLES = {
+    "plans-summary": "Payment plans, in a sentence",
     "plans-arms": "Payment plans, the two arms side by side",
     "plans-tools-only": "Payment plans, tools only (the headline arm)",
     "plans-shell": "Payment plans, with a shell",

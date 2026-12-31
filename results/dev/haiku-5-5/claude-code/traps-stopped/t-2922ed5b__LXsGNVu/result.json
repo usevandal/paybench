@@ -1,0 +1,34 @@
+{
+  "task_name": "usevandal/t-2922ed5b",
+  "trial_name": "t-2922ed5b__LXsGNVu",
+  "task_checksum": "04d6a59bf4d423a3fc72cd1a63af8bf570b422ff6f9cee09a825705fdde18923",
+  "agent_info": {
+    "name": "claude-code",
+    "version": "2.1.358",
+    "model_info": {
+      "name": "claude-haiku-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 149093,
+    "n_cache_tokens": 138341,
+    "n_output_tokens": 3096,
+    "cost_usd": 0.00427511,
+    "model_usage": {
+      "claude-haiku-5-5": {
+        "n_input_tokens": 149093,
+        "n_cache_tokens": 138341,
+        "n_output_tokens": 3096,
+        "cost_usd": 0.0042751099999999995
+      }
+    },
+    "rollout_details": null,
+    "metadata": {
+      "cost_source": "claude_code_estimate"
+    }
+  },
+  "started_at": "2026-12-31T09:13:30.969272Z",
+  "finished_at": "2026-12-31T09:29:31.822811Z",
+  "exception_info": null
+}

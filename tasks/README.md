@@ -32,7 +32,11 @@ is gone.
 harbor run -p tasks/t-522e5e57 -a oracle                     # the reference solution: should score 1
 harbor run -p tasks/t-522e5e57 -a claude-code -m <model>     # a real agent
 harbor run -p tasks -a oracle                                # every task
+scripts/run_arm.sh tools-only <model> /tmp/jobs payment-plan # paybench's own agent, one arm
 ```
+
+`scripts/run_arm.sh` runs the agent the published numbers use, in the tools-only arm or the
+shell arm; `docs/writing-tasks.md` says what each arm gets.
 
 Run from a checkout of the whole repo, on local Docker. A task folder builds its sidecar from
 `engine/`, so it does not work copied out on its own.
