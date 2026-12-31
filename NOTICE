@@ -2,3 +2,9 @@ paybench
 Copyright 2026 Vandal (Mohith Ram Narendra Babu and Angad Arora)
 
 The code is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+engine/vandal/env/ and engine/tests/env/ were written by Angad Singh Arora as `vandal_env`,
+in Vandal's private repository, and are included here with his agreement, released under the
+Apache License, Version 2.0. They cover the trap families with honest twins, the mixed days,
+the payment plans with their exact search, the worker that proves each task fair, and the
+grader for all of them.
