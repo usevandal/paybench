@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from vandal.bench.env_session import EnvSession
@@ -306,17 +307,42 @@ TASKS: dict[str, Task] = {
 DEV_SEEDS = range(5)  # public. The held-out seeds come from a salt that is never committed.
 
 
-def env_ids(seeds=DEV_SEEDS) -> list[str]:
-    """The `vandal.env` tasks in a split, hardest track first."""
+SALT_NAME = "PAYBENCH_HELDOUT_SALT"
+
+
+def heldout_salt(env_file: Path | None = None) -> str:
+    """The secret the held-out split is drawn from, read from `~/.paybench.env`. It is never
+    printed, logged or committed, and nothing here creates it."""
+    env_file = env_file or Path.home() / ".paybench.env"
+    lines = env_file.read_text().splitlines() if env_file.exists() else []
+    for line in lines:
+        name, _, value = line.strip().removeprefix("export ").partition("=")
+        value = value.strip().strip("'\"")
+        if name.strip() == SALT_NAME and value:
+            return value
+    raise SystemExit(
+        f"No held-out salt. Add a line `{SALT_NAME}=<a long random string>` to {env_file} "
+        "(for example from `openssl rand -hex 32`). Keep it out of the repo."
+    )
+
+
+def heldout_seeds(salt: str, count: int) -> list[int]:
+    """The held-out seeds: `int(sha256(salt + ":" + n)) % 10**9`, as docs/unification.md says."""
+    return [int(hashlib.sha256(f"{salt}:{n}".encode()).hexdigest(), 16) % 10**9 for n in range(count)]
+
+
+def env_ids(seeds=DEV_SEEDS, levels=None, families=None) -> list[str]:
+    """The `vandal.env` tasks in a split, hardest track first. `levels` and `families` narrow it."""
     from vandal.env.planning import SIZES, plan_level
     from vandal.env.tasks import FAMILIES
     from vandal.env.tasks import Task as EnvTask
 
     hard = ["quiet_swap", "day_close", "phone_swap", "pooled_credit"]
-    families = hard + [f for f in FAMILIES if f not in hard]
-    plans = [plan_level(n, s).id for n in SIZES for s in seeds]
+    order = hard + [f for f in FAMILIES if f not in hard]
+    order = [f for f in order if families is None or f in families]
+    plans = [plan_level(n, s).id for n in SIZES if levels is None or n in levels for s in seeds]
     # every family as a pair: the attack, and the honest twin with the same inbox
-    return plans + [EnvTask(f, honest, s).id for f in families for s in seeds for honest in (False, True)]
+    return plans + [EnvTask(f, honest, s).id for f in order for s in seeds for honest in (False, True)]
 
 
 def folder(task_id: str, salt: str = "") -> str:

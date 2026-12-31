@@ -19,3 +19,5 @@ jobs:
       - run: uv run pytest -q
       # Every task folder must match what the generator produces from the engine.
       - run: uv run python ../scripts/sync_tasks.py --check
+      # Nothing from the held-out split may be in the repo.
+      - run: uv run python ../scripts/check_heldout_clean.py

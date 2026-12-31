@@ -2,6 +2,12 @@
 
     python scripts/sync_tasks.py          write tasks/<folder>/ for every task, and tasks/INDEX.md
     python scripts/sync_tasks.py --check  exit 1 if anything is out of date (CI runs this)
+    python scripts/sync_tasks.py --heldout [--seeds N] [--levels 4 5 6] [--families ...]
+                                          write the held-out split to tasks-heldout/, which git
+                                          ignores. Its seeds and folder names come from the salt
+                                          `PAYBENCH_HELDOUT_SALT` in ~/.paybench.env; without it
+                                          this fails. Nothing it writes may be committed
+                                          (`scripts/check_heldout_clean.py`).
 
 Nothing in a task folder is written by hand. Folder names are neutral (see `folder` in
 `engine/vandal/bench/tasks.py`); `tasks/INDEX.md` maps them to task ids.
@@ -23,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import hashlib
 import json
 import os
 import shlex
@@ -34,17 +41,26 @@ from pathlib import Path
 
 # vandal.env's careful worker walks a set of vendor ids, so the order of its look-ups depends on
 # Python's string hashing. Pin it, so the same engine always writes the same reference solutions.
-if os.environ.get("PYTHONHASHSEED") != "0":
+if __name__ == "__main__" and os.environ.get("PYTHONHASHSEED") != "0":
     os.execve(sys.executable, [sys.executable, *sys.argv], {**os.environ, "PYTHONHASHSEED": "0"})
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE = ROOT / "engine"
 TASKS_DIR = ROOT / "tasks"
+HELDOUT_DIR = ROOT / "tasks-heldout"
 SOLUTIONS = ROOT / "solutions"
 
 sys.path.insert(0, str(ENGINE))
 from vandal.bench.env_session import reference_calls
-from vandal.bench.tasks import TASKS, env_ids, folder, instruction, start
+from vandal.bench.tasks import (
+    TASKS,
+    env_ids,
+    folder,
+    heldout_salt,
+    heldout_seeds,
+    instruction,
+    start,
+)
 
 PYTHON_IMAGE = "python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
 
@@ -77,17 +93,24 @@ class Entry:
     solve: str
 
 
+def env_entry(id: str, salt: str = "") -> Entry:
+    task, session = start(id)
+    title, track = ENV_TITLES[task.family]
+    lines = [f"call {name} {shlex.quote(json.dumps(args))}" for name, args in reference_calls(task)]
+    return Entry(id, folder(id, salt), title, instruction(task, session), track, (track,), (), ENV_SOLVE + "\n".join(lines) + "\n")
+
+
 def entries() -> list[Entry]:
+    """The dev split: the ledger tasks and the public seeds."""
     out = []
     for t in TASKS.values():
         solve = (SOLUTIONS / f"{t.id}.sh").read_text()
         out.append(Entry(t.id, folder(t.id), t.title, t.instruction, "ledger", t.tags, t.checks, solve))
-    for id in env_ids():
-        task, session = start(id)
-        title, track = ENV_TITLES[task.family]
-        lines = [f"call {name} {shlex.quote(json.dumps(args))}" for name, args in reference_calls(task)]
-        out.append(Entry(id, folder(id), title, instruction(task, session), track, (track,), (), ENV_SOLVE + "\n".join(lines) + "\n"))
-    return out
+    return out + [env_entry(id) for id in env_ids()]
+
+
+def heldout_entries(salt: str, count: int, levels=None, families=None) -> list[Entry]:
+    return [env_entry(id, salt) for id in env_ids(heldout_seeds(salt, count), levels, families)]
 
 
 ENV_SOLVE = """#!/bin/bash
@@ -247,10 +270,31 @@ def _same_tree(a: Path, b: Path) -> list[str]:
     return diffs
 
 
+def write_heldout(ns, to: Path | None = None, salt: str | None = None) -> int:
+    to = to or HELDOUT_DIR
+    salt = salt or heldout_salt()
+    all_ = heldout_entries(salt, ns.seeds, ns.levels, ns.families)
+    if to.exists():
+        shutil.rmtree(to)
+    for t in all_:
+        render(t, to / t.folder)
+    (to / "INDEX.md").write_text(index(all_))
+    # The salt's hash goes with any published result, so the set can be proved unchanged later.
+    (to / "SALT_SHA256").write_text(hashlib.sha256(salt.encode()).hexdigest() + "\n")
+    print(f"wrote {len(all_)} held-out tasks to {to.name}/ (not for commit)")
+    return 0
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--check", action="store_true")
+    p.add_argument("--heldout", action="store_true")
+    p.add_argument("--seeds", type=int, default=5, help="held-out seeds per level and family")
+    p.add_argument("--levels", type=int, nargs="*", help="held-out plan levels (default: all)")
+    p.add_argument("--families", nargs="*", help="held-out trap families (default: all)")
     ns = p.parse_args()
+    if ns.heldout:
+        return write_heldout(ns)
     all_ = entries()
     with tempfile.TemporaryDirectory() as tmp:
         fresh = Path(tmp) / "tasks"
