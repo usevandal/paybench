@@ -1,0 +1,10 @@
+{
+  "task": "plan/11/tiers_bad.credits_bad.overpaid_ok.swap_ok/400",
+  "passed": true,
+  "lost": 0,
+  "missed": 0,
+  "failures": [],
+  "score": 1.0,
+  "left": 0,
+  "calls": 67
+}

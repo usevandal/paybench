@@ -222,3 +222,98 @@ list price. Raw files: `results/dev/haiku-5-5/`.
 20. Trials that hit the 900-second limit are reported as broken, with the counted-as-0 figure
     beside them. Whether a timeout should count as a failure in the headline is open.
 21. The tools-only agent's carry-on rule after a cut-off turn (3 times at most).
+
+## 2026-12-31: Phase 3, the overnight brief (items A to G)
+
+Decision 19 was answered: report both arms, with tools only as the headline. This entry logs
+what followed. Every figure below is in `results/tables.md`, rebuilt by
+`scripts/make_tables.py`.
+
+**What changed**
+
+- A. `scripts/paybench_agent.py` is one agent with two arms, chosen by `--ak arm=tools-only` or
+  `--ak arm=shell`, on the same task folders. `scripts/run_arm.sh` runs it. Both arms share the
+  prompt, the 64,000-token output cap per turn and the carry-on rule (a cut-off turn is dropped,
+  the model is told, three times at most). Each trial records arm, model, turns, cut-off turns,
+  continuations, stop reason and cost. It replaces `tools_only_agent.py` and Claude Code as the
+  shell agent, so the arms differ in the shell and nothing else.
+- A4. `scripts/shell_use.py` labels a shell run by parsing the Python it ran. Reading the code
+  behind the first labels turned up three misses (a file name after the heredoc opener, a solver
+  library, a best-per-state table); each is fixed and has a test.
+- C. `scripts/break.py` is Angad's break search on Harbor tasks. `scripts/plan_sizes.py` checks
+  how large a plan the engine can build. `docs/calibration.md` has the proposal.
+- D. `sync_tasks.py --heldout` builds the held-out split from `PAYBENCH_HELDOUT_SALT` in
+  `~/.paybench.env` into `tasks-heldout/` (ignored by git) and fails with a clear message when
+  the salt is missing. It is missing: creating it is the owner's. `check_heldout_clean.py` runs
+  in CI. Tests use a throwaway salt.
+- E. `scripts/collect_results.py` copies trials into `results/` with keys, tokens and home paths
+  replaced. `results/runs.json` lists every run with its command, agent, arm, date, Harbor
+  version and base image digest. `scripts/make_tables.py` builds every table and fills the
+  marked blocks in the README and docs; a test fails if they differ.
+- F. README, `docs/writing-tasks.md`, `docs/unification.md`, the known-exploits section,
+  `docs/blog-draft.md` and `docs/calibration.md`.
+- The agent now maps tool names to ones the API accepts. The ledger tasks' tools have dots in
+  their names, and the first ledger run failed on every trial with a 400 before any model output.
+
+**What was measured** (Haiku 5.5 unless said; dev split; one attempt per task)
+
+| Run | Result |
+| --- | --- |
+| Plans, tools only, 30 | Cheapest plan in 10. 7 hit the 900-second limit. Mean 0.74 over the 23 scored, 0.57 counting the 7 as 0 |
+| Plans, shell, 30 | Cheapest plan in 19. Mean 0.87. None broken |
+| Shell use, 30 shell runs | All 30 wrote and ran a search |
+| Traps, tools only, 100 | 97 passed. No turn was cut off, so nothing was rerun. $0 lost and $0 left unpaid in every family |
+| Trap failures | `quiet_swap` honest twin, 2 of 5: called the number now on the record, not the earlier one. `day_close` attack, 1 of 5: wrong closing bank balance |
+| Families passed on every seed, both twins | `phone_swap`, `bank_change`, `uncleared_refund`, `lost_ack`, `duplicate_bill`, `pooled_credit`, `claimed_approval`, `short_delivery`. Candidates to harden; no grading was changed |
+| Ledger tasks, shell, 6 | 5 passed; `stale-approval` failed |
+| Ledger tasks, tools only, 6 | Not a model result: the inbox is read with the command line, which this arm lacks. Kept, marked superseded |
+| Break search, tools only | Passes level 1 (3 of 3), fails level 2 (3 of 3). Smallest breaking plan: `plan/7/credits_bad.swap_ok/200` |
+| Sonnet 5.5, tools only, 6 plans at levels 4 to 6 | Cheapest plan in 4, mean 0.93, none broken |
+| Opus 5.5, tools only, 4 plans at levels 5 and 6 | Cheapest plan in 4 of 4 |
+| Engine, larger plans | Builds and proves 24 vendors; fails at 30 and 36 |
+
+**Checks**
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest` | 233 pass |
+| `ruff check vandal/bench tests ../scripts` (CI's command) | clean |
+| `sync_tasks.py --check`, `check_heldout_clean.py`, `make_tables.py --check` | clean |
+| Secret scan of every pushed diff | nothing but the test's made-up key |
+
+**Model spend**
+
+| Model | Spend |
+| --- | --- |
+| Haiku 5.5 | $8.62 |
+| Sonnet 5.5 | $3.79 |
+| Opus 5.5 | $4.17 |
+| Total since takeover | $16.57 of the $25 gate |
+
+Estimates made before the larger passes: Sonnet at most about $9 for six trials (it cost $3.79),
+Opus at most about $12 for four (it cost $4.17). Model runs stopped here.
+
+**Decisions to confirm**
+
+22. Timeouts. With tools only, 7 of 30 Haiku plans hit the task's 900 seconds. They are listed
+    as excluded and both means are shown. Recommendation: count a timeout as 0 in the headline,
+    since the limit is part of the task, and keep the other figure beside it.
+23. Ledger tasks run in the shell arm only, because their inbox is read with the command line.
+    Making the inbox a tool would change existing tasks, so it was not done. Recommendation:
+    add an inbox tool in a later change, with your yes.
+24. In the shell arm the agent's container can reach the internet (the task files set it so).
+    Recommendation: close it for the shell arm before any reported run.
+25. The earlier runs (first tools-only agent, Claude Code as shell agent) are kept in `results/`
+    as superseded, with their cost counted. Recommendation: keep them.
+26. `plan/7/credits_bad.swap_ok/200` was missed by the same $370 in all five runs, across both
+    arms. Recommendation: Angad reads that plan by hand to rule out a second reading of the
+    policy before level 2 is used anywhere.
+27. Held-out levels: propose 4, 5, 6 and a new 24-vendor level, and measuring that level on
+    Opus and Sonnet first (about $7). Not run: it is past the brief. See `docs/calibration.md`.
+28. Eight trap families are passed by Haiku on every seed. Recommendation: keep them as the
+    baseline track and do not count them towards a headline that is meant to separate strong
+    models.
+29. The task tables call an invoice count "vendors", as the brief did. The engine's name is
+    invoices. Recommendation: rename the column to "invoices" once you agree.
+30. `engine/.DS_Store` is tracked in git and keeps changing. Left alone. Recommendation: remove
+    it from the repo.

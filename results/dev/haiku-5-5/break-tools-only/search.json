@@ -1,0 +1,109 @@
+{
+  "model": "claude-haiku-5-5",
+  "arm": "tools-only",
+  "seed": 0,
+  "tries": 3,
+  "steps": [
+    {
+      "round": 1,
+      "step": "level 1",
+      "task": "plan/5/swap_bad/100",
+      "wrong": 0,
+      "counted": 3,
+      "tries": 3,
+      "scores": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "failures": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "round": 2,
+      "step": "level 2",
+      "task": "plan/7/credits_bad.swap_ok/200",
+      "wrong": 3,
+      "counted": 3,
+      "tries": 3,
+      "scores": [
+        0.4777,
+        0.4777,
+        0.4777
+      ],
+      "failures": [
+        [
+          "not_cheapest"
+        ],
+        [
+          "not_cheapest"
+        ],
+        [
+          "not_cheapest"
+        ]
+      ]
+    },
+    {
+      "round": 3,
+      "step": "without credits",
+      "task": "plan/7/swap_ok/200",
+      "wrong": 0,
+      "counted": 3,
+      "tries": 3,
+      "scores": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "failures": [
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "round": 3,
+      "step": "without swap",
+      "task": "plan/7/credits_bad/200",
+      "wrong": 1,
+      "counted": 3,
+      "tries": 3,
+      "scores": [
+        1.0,
+        0.6667,
+        1.0
+      ],
+      "failures": [
+        [],
+        [
+          "not_cheapest"
+        ],
+        []
+      ]
+    },
+    {
+      "round": 3,
+      "step": "4 vendors",
+      "task": "plan/4/credits_bad.swap_ok/200",
+      "wrong": 0,
+      "counted": 3,
+      "tries": 3,
+      "scores": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "failures": [
+        [],
+        [],
+        []
+      ]
+    }
+  ],
+  "smallest": "plan/7/credits_bad.swap_ok/200",
+  "stopped": null,
+  "cost_usd": 0.5541
+}

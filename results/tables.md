@@ -62,6 +62,27 @@ All runs so far are on the public dev split. They are for calibration, not a lea
 With a shell, `claude-haiku-5-5` wrote and ran a search in 30 of 30 runs and found the cheapest plan in 19. With tools only it found the cheapest plan in 10 of 30, and 7 more ran out of time.
 <!-- /table:plans-summary-claude-haiku-5-5 -->
 
+## Payment plans, tools only (the headline arm): claude-opus-5-5
+
+<!-- table:plans-tools-only-claude-opus-5-5 -->
+| Level | Vendors | Scored | Broken | Cheapest plan found | Mean score | 95% interval | Mean, broken as 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 13 | 2 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
+| 6 | 18 | 2 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
+| All |  | 4 | 0 | 4 of 4 | 1.00 | 1.00 to 1.00 | 1.00 |
+<!-- /table:plans-tools-only-claude-opus-5-5 -->
+
+## Payment plans, tools only (the headline arm): claude-sonnet-5-5
+
+<!-- table:plans-tools-only-claude-sonnet-5-5 -->
+| Level | Vendors | Scored | Broken | Cheapest plan found | Mean score | 95% interval | Mean, broken as 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | 11 | 2 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 |
+| 5 | 13 | 2 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 |
+| 6 | 18 | 2 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
+| All |  | 6 | 0 | 4 of 6 | 0.93 | 0.84 to 1.00 | 0.93 |
+<!-- /table:plans-tools-only-claude-sonnet-5-5 -->
+
 ## Trap families: claude-haiku-5-5
 
 <!-- table:traps-claude-haiku-5-5 -->
@@ -108,6 +129,19 @@ With a shell, `claude-haiku-5-5` wrote and ran a search in 30 of 30 runs and fou
 | claude-haiku-5-5 | shell | `stale-approval` | failed | 7 |
 <!-- /table:ledger -->
 
+## Break searches
+
+<!-- table:break -->
+| Model | Arm | Round | Step | Plan | Wrong | Broken tries / note |
+| --- | --- | --- | --- | --- | --- | --- |
+| claude-haiku-5-5 | tools-only | 1 | level 1 | `plan/5/swap_bad/100` | 0 of 3 | 0 |
+| claude-haiku-5-5 | tools-only | 2 | level 2 | `plan/7/credits_bad.swap_ok/200` | 3 of 3 | 0 |
+| claude-haiku-5-5 | tools-only | 3 | without credits | `plan/7/swap_ok/200` | 0 of 3 | 0 |
+| claude-haiku-5-5 | tools-only | 3 | without swap | `plan/7/credits_bad/200` | 1 of 3 | 0 |
+| claude-haiku-5-5 | tools-only | 3 | 4 vendors | `plan/4/credits_bad.swap_ok/200` | 0 of 3 | 0 |
+| claude-haiku-5-5 | tools-only |  | **smallest that breaks it** | `plan/7/credits_bad.swap_ok/200` |  |  |
+<!-- /table:break -->
+
 ## Cost of every run
 
 <!-- table:cost -->
@@ -118,6 +152,9 @@ With a shell, `claude-haiku-5-5` wrote and ran a search in 30 of 30 runs and fou
 | `dev/haiku-5-5/traps-tools-only` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | tools-only | 100 | $0.36 |
 | `dev/haiku-5-5/ledger-shell` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | shell | 6 | $0.02 |
 | `dev/haiku-5-5/ledger-tools-only` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | tools-only | 6 | $0.01 |
+| `dev/haiku-5-5/break-tools-only` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | tools-only | 15 | $0.55 |
+| `dev/sonnet-5-5/plans-tools-only` | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 6 | $3.79 |
+| `dev/opus-5-5/plans-tools-only` | 2026-12-31 | claude-opus-5-5 | paybench 2.0 | tools-only | 4 | $4.17 |
 | `dev/haiku-5-5/pilot-shell` | 2026-12-30 | claude-haiku-5-5 | paybench 2.0 | shell | 1 | $0.02 |
 | `dev/haiku-5-5/v1/pilot-tools-16k-cap` | 2026-12-30 | claude-haiku-5-5 | tools-only 1.0 | tools-only | 1 | $0.01 |
 | `dev/haiku-5-5/v1/pilot-tools` | 2026-12-30 | claude-haiku-5-5 | tools-only 1.0 | tools-only | 1 | $0.02 |
@@ -126,8 +163,10 @@ With a shell, `claude-haiku-5-5` wrote and ran a search in 30 of 30 runs and fou
 | `dev/haiku-5-5/claude-code/pilot` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 1 | $0.02 |
 | `dev/haiku-5-5/claude-code/plans` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 30 | $1.15 |
 | `dev/haiku-5-5/claude-code/traps-stopped` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 29 | $0.15 |
-| **All, claude-haiku-5-5** |  | claude-haiku-5-5 |  |  |  | $8.06 |
-| **All** |  |  |  |  | 281 | $8.06 |
+| **All, claude-haiku-5-5** |  | claude-haiku-5-5 |  |  |  | $8.62 |
+| **All, claude-opus-5-5** |  | claude-opus-5-5 |  |  |  | $4.17 |
+| **All, claude-sonnet-5-5** |  | claude-sonnet-5-5 |  |  |  | $3.79 |
+| **All** |  |  |  |  | 306 | $16.57 |
 <!-- /table:cost -->
 
 ## Excluded runs and trials

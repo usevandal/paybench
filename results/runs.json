@@ -53,6 +53,33 @@
       "superseded": "Not a model result: the ledger tasks tell the agent to read the inbox with the vandal-bench command line, which the tools-only arm cannot run. Ledger tasks are reported in the shell arm only."
     },
     {
+      "path": "dev/haiku-5-5/break-tools-only",
+      "date": "2026-12-31",
+      "arm": "tools-only",
+      "agent": "paybench 2.0",
+      "table": "break",
+      "command": "cd engine && uv run python ../scripts/break.py --model claude-haiku-5-5 --arm tools-only --out ../results/dev/haiku-5-5/break-tools-only --budget 3 --tries 3 --parallel 6",
+      "model": "claude-haiku-5-5"
+    },
+    {
+      "path": "dev/sonnet-5-5/plans-tools-only",
+      "date": "2026-12-31",
+      "arm": "tools-only",
+      "agent": "paybench 2.0",
+      "table": "plans",
+      "command": "N=6 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> t-76c7f6cf t-0c3c9d30 t-a32ec9b0 t-6a14f9ee t-f7211e25 t-74092844  (levels 4 to 6, seeds 0 and 1)",
+      "model": "claude-sonnet-5-5"
+    },
+    {
+      "path": "dev/opus-5-5/plans-tools-only",
+      "date": "2026-12-31",
+      "arm": "tools-only",
+      "agent": "paybench 2.0",
+      "table": "plans",
+      "command": "N=4 scripts/run_arm.sh tools-only claude-opus-5-5 <out> t-a32ec9b0 t-6a14f9ee t-f7211e25 t-74092844  (levels 5 and 6, seeds 0 and 1)",
+      "model": "claude-opus-5-5"
+    },
+    {
       "path": "dev/haiku-5-5/pilot-shell",
       "date": "2026-12-30",
       "arm": "shell",

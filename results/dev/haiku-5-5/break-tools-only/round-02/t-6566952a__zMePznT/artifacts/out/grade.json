@@ -1,0 +1,12 @@
+{
+  "task": "plan/7/credits_bad.swap_ok/200",
+  "passed": false,
+  "lost": 0,
+  "missed": 0,
+  "failures": [
+    "not_cheapest"
+  ],
+  "score": 0.4777,
+  "left": 37000,
+  "calls": 41
+}
