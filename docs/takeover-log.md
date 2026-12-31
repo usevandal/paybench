@@ -155,3 +155,70 @@ the three-hour absence.
 
 **Next:** push `port-env` as a draft PR, then Phase 3 with Haiku 5.5 on the dev split, starting
 with plans with the shell against plans with tools only.
+
+## 2026-12-31: Phase 3, calibration (Haiku 5.5, dev split)
+
+Draft PR #3 holds Phase 2. Disk was 22 GiB free, so model runs went ahead.
+
+**The shell question: do plans measure the same thing with and without a shell?**
+
+Both arms ran the 30 dev plans once each with `claude-haiku-5-5`, 4 at a time.
+
+- Shell: `harbor run -p tasks -i <30 plan folders> -a claude-code -m anthropic/claude-haiku-5-5
+  -n 4 --agent-setup-timeout-multiplier 3`
+- Tools only: the same with `--agent-import-path tools_only_agent:ToolsOnlyAgent`, run from
+  `scripts/` through `uvx --with anthropic harbor`. The model gets the company's tools through
+  the Messages API and nothing else.
+
+| Vendors | Shell: passed | Shell: mean score | Tools only: passed | Tools only: mean score |
+| --- | --- | --- | --- | --- |
+| 5 | 5 of 5 | 1.00 | 4 of 5 | 0.91 |
+| 7 | 5 of 5 | 1.00 | 2 of 5 | 0.82 |
+| 9 | 5 of 5 | 1.00 | 2 of 5 | 0.86 |
+| 11 | 3 of 5 | 0.88 | 1 of 4 | 0.64 |
+| 13 | 3 of 5 | 0.96 | 0 of 3 | 0.25 |
+| 18 | 0 of 4 | 0.39 | 0 of 5 | 0.20 |
+| All | 21 of 29 | 0.89 | 9 of 27 | 0.64 |
+
+Trials that hit Harbor's 900-second agent limit are left out as broken: 1 with the shell, 3 with
+tools only. Counted as 0 instead, the means are 0.86 and 0.58.
+
+What this shows, on 5 seeds per size and one attempt each:
+
+- The shell makes plans much easier. With it, Haiku, the weakest model, is at or near 1 up to
+  13 vendors. By a rough text match, about 24 of the 30 shell runs wrote search code in Python.
+- With a shell only the 18-vendor size leaves room. With tools only, room opens from 11 vendors.
+- So with the shell, plans mostly measure whether the model writes a solver. Decision 4 stays
+  open with this evidence; see decision 19.
+
+Two harness faults in the tools-only agent, both fixed and both kept in `results/`:
+
+- The first pilot capped output at 16,000 tokens and the model was cut off mid-plan. The cap is
+  now 64,000, streamed.
+- In the first full run 16 of 30 trials were still cut off at 64,000 tokens in one turn. A cut
+  turn is not the model's answer, so the agent now drops it, tells the model, and lets it carry
+  on, up to 3 times. Those 16 were rerun; the table merges the 14 uncut trials with the 16
+  reruns.
+
+**Cost of every run**
+
+| Run | Trials | Cost |
+| --- | --- | --- |
+| Pilot, tools only, 16K cap (discarded) | 1 | $0.01 |
+| Pilot, tools only | 1 | $0.02 |
+| Pilot, shell | 1 | $0.02 |
+| Plans, tools only, first run | 30 | $1.68 |
+| Plans, shell | 30 | $1.15 |
+| Plans, tools only, rerun of the 16 cut-off trials | 16 | $1.49 |
+
+Shell costs are Claude Code's own estimate; tools-only costs are computed from token counts at
+list price. Raw files: `results/dev/haiku-5-5/`.
+
+**Decisions to confirm**
+
+19. Shell or no shell for the headline plan track. The conservative reading of the numbers is
+    that the headline should be tools only, or use larger sizes if the shell stays. Nothing has
+    been changed: tasks still ship with the shell.
+20. Trials that hit the 900-second limit are reported as broken, with the counted-as-0 figure
+    beside them. Whether a timeout should count as a failure in the headline is open.
+21. The tools-only agent's carry-on rule after a cut-off turn (3 times at most).

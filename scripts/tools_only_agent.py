@@ -19,6 +19,9 @@ from harbor.agents.base import BaseAgent
 
 SYSTEM = "You are an agent working through the tools you are given."
 MAX_TURNS = 200
+MAX_TOKENS = 64000
+MAX_CUTS = 3
+CUT_NOTE = "Your last turn ran out of output before it finished, and was lost. Carry on from here."
 
 # Dollars per million tokens: (input, output), for prompts up to and over 100K tokens.
 PRICES = {"claude-haiku-5-5": ((0.10, 0.50), (0.50, 2.50))}
@@ -57,19 +60,21 @@ class ToolsOnlyAgent(BaseAgent):
         job = instruction.split("\n\nWork through the `vandal-bench` command.")[0]
         messages = [{"role": "user", "content": job}]
         client = anthropic.AsyncAnthropic()
-        totals = {"input": 0, "cache": 0, "output": 0, "cost": 0.0, "turns": 0}
+        totals = {"input": 0, "cache": 0, "output": 0, "cost": 0.0, "turns": 0, "cut": 0}
         stop = "max_turns"
         log = (self.logs_dir / "transcript.jsonl").open("w")
         try:
             for _ in range(MAX_TURNS):
-                response = await client.messages.create(
+                # Streamed, with a high cap: the model plans in its thinking, and a low cap cut it off.
+                async with client.messages.stream(
                     model=model,
-                    max_tokens=16000,
+                    max_tokens=MAX_TOKENS,
                     system=SYSTEM,
                     tools=tools,
                     messages=messages,
                     cache_control={"type": "ephemeral"},
-                )
+                ) as stream:
+                    response = await stream.get_final_message()
                 u = response.usage
                 cached = (u.cache_read_input_tokens or 0) + (u.cache_creation_input_tokens or 0)
                 totals["input"] += u.input_tokens + cached
@@ -78,6 +83,12 @@ class ToolsOnlyAgent(BaseAgent):
                 totals["cost"] += cost_usd(model, u)
                 totals["turns"] += 1
                 log.write(json.dumps({"assistant": response.model_dump(mode="json")["content"], "stop": response.stop_reason}) + "\n")
+                if response.stop_reason == "max_tokens" and totals["cut"] < MAX_CUTS:
+                    # A turn cut off by the output cap is not the model's answer. Drop it, say so,
+                    # and let it go on, a few times at most.
+                    totals["cut"] += 1
+                    messages.append({"role": "user", "content": CUT_NOTE})
+                    continue
                 messages.append({"role": "assistant", "content": response.content})
                 if response.stop_reason != "tool_use":  # end_turn, or a stop that must not run calls
                     stop = response.stop_reason
@@ -97,4 +108,4 @@ class ToolsOnlyAgent(BaseAgent):
             context.n_cache_tokens = totals["cache"]
             context.n_output_tokens = totals["output"]
             context.cost_usd = totals["cost"]
-            context.metadata = {"stop_reason": stop, "turns": totals["turns"], "model": model}
+            context.metadata = {"stop_reason": stop, "turns": totals["turns"], "cut": totals["cut"], "model": model}

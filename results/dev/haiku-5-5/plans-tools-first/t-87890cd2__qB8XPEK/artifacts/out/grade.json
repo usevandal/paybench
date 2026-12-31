@@ -1,0 +1,12 @@
+{
+  "task": "plan/5/split_bad/101",
+  "passed": false,
+  "lost": 0,
+  "missed": 0,
+  "failures": [
+    "not_cheapest"
+  ],
+  "score": 0.5481,
+  "left": 28031,
+  "calls": 34
+}

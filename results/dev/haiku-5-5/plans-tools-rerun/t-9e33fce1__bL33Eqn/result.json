@@ -1,0 +1,33 @@
+{
+  "task_name": "usevandal/t-9e33fce1",
+  "trial_name": "t-9e33fce1__bL33Eqn",
+  "task_checksum": "2b66839193d24c4d4cd7db8e4a06f44286a0bfec34095dffc4f745112558ce53",
+  "agent_info": {
+    "name": "tools-only",
+    "version": "1.0.0",
+    "model_info": {
+      "name": "claude-haiku-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 239763,
+    "n_cache_tokens": 203646,
+    "n_output_tokens": 205510,
+    "cost_usd": 0.10930548500000001,
+    "model_usage": null,
+    "rollout_details": null,
+    "metadata": {
+      "stop_reason": "max_turns",
+      "turns": 9,
+      "cut": 3,
+      "model": "claude-haiku-5-5"
+    }
+  },
+  "started_at": "2026-12-31T08:26:30.595792Z",
+  "finished_at": "2026-12-31T08:41:44.550065Z",
+  "exception_info": {
+    "exception_type": "AgentTimeoutError",
+    "exception_message": "Agent execution timed out after 900.0 seconds"
+  }
+}
