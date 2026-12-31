@@ -56,3 +56,44 @@ frozen 0/250 on both.
    dollars. The $25 gate is counted from this entry, starting at $0.
 
 **Next:** Phase 1, `docs/unification.md`.
+
+## 2026-12-30: Phase 1, design
+
+**What changed**
+
+- `docs/unification.md` is written, on the local branch `unification`. It is **not pushed**: it
+  describes a private repo's design in a public one, so it waits for review like the code does.
+
+**What it proposes**
+
+- paybench's harness stays the base. Angad's world comes in whole as a second world behind the
+  same server and client, not rebuilt on the ledger.
+- Plans are the headline track, scored in proportion. Trap families are the baseline, pass or
+  fail, with dollars lost and unpaid beside it.
+- Seeds 0 to 4 are public. The test split comes from a salt that is never committed.
+- Task folders get neutral names, because every family has twins and the name leaks.
+
+**What was measured**
+
+| Check | Result |
+| --- | --- |
+| Angad's suite, slowest test | 30 s (64 tests in all) |
+| Fairness proof for one plan | 0.1 s at level 1, 0.6 s at level 3, 2.0 s at level 6 |
+| One generated task folder | 340 KB, 44 files |
+| `lost-ack` built from an engine directory outside its folder, oracle | scores 1 |
+
+**Model spend this phase:** $0. Total since takeover: $0.
+
+**Decisions to confirm** (the full reasoning is in `docs/unification.md`)
+
+1. Spend counted from $0 at takeover (carried from Phase 0).
+2. Two worlds behind one harness, not a rewrite onto the ledger.
+3. Neutral task-folder names, which renames the six existing folders.
+4. Keep the shell in `main` for plan tasks, and measure what it does to plan difficulty first.
+5. Leave `bank-change` / `bank-change-genuine` as they are, documented as the weaker pair.
+6. Where the held-out salt lives.
+7. Five dev seeds per family, and one shared engine directory instead of a copy per folder.
+8. Angad's sign-off and an Apache-2.0 grant: the private repo has no licence file.
+9. Which of his two commit addresses goes in `Co-authored-by`.
+
+**Next:** stopped at the checkpoint before Phase 2. Nothing in Phase 2 has been started.
