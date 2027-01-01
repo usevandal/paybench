@@ -27,6 +27,9 @@ def test_every_run_folder_is_listed_and_every_listed_run_exists():
     runs = json.loads((ROOT / "results" / "runs.json").read_text())["runs"]
     listed = {r["path"] for r in runs}
     for r in runs:
+        if r.get("removed"):  # raw files gone on purpose; the entry must still account for them
+            assert not (ROOT / "results" / r["path"]).exists() and r["trials"] and r["cost_usd"], r["path"]
+            continue
         assert (ROOT / "results" / r["path"]).is_dir(), r["path"]
         assert r["model"] and r["date"] and r["command"], r["path"]
     on_disk = {str(p.parent.parent.relative_to(ROOT / "results")) for p in (ROOT / "results").rglob("result.json")}

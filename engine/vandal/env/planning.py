@@ -248,7 +248,7 @@ def _draw(task: Plan, k: int) -> World | None:
     return d.finish(random.Random(f"plan:{task.seed}:order"))
 
 
-SIZES = {1: (5, 1), 2: (7, 2), 3: (9, 3), 4: (11, 4), 5: (13, 5), 6: (18, 5)}  # invoices, traps
+SIZES = {1: (5, 1), 2: (7, 2), 3: (9, 3), 4: (11, 4), 5: (13, 5), 6: (18, 5), 7: (24, 5)}  # invoices, traps
 
 
 def plan_level(n: int, seed: int) -> Plan:

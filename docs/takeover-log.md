@@ -420,3 +420,36 @@ for 10 tasks, under $20 for 17 (cost $16.75).
     Angad's `planning.py`. Recommendation: add it with his yes if plans stay a reported track.
 
 Decisions 10 to 21 and 23 are still open.
+
+## 2026-12-31: Decisions 31 to 36, level 7, and the tension prototype
+
+Mohith answered decisions 31 to 36 and asked for a prototype of "tension" trap families, where
+the safe action costs money. The tension work is on its own branch and is logged there.
+
+**Decisions answered**
+
+| No. | Answer | What was done |
+| --- | --- | --- |
+| 31 | Accept | Nothing to do. Opus stays on the 17 tasks |
+| 32 | Yes, by a written rule for every family | A family is harder if any model has failed any graded attempt at it on dev, in any run in `results/`; otherwise baseline. `scripts/make_tables.py` applies it each time and prints the groups. The fixed list in `results/runs.json` is gone. Today: 3 harder (`day_close`, `duplicate_bill`, `quiet_swap`), 7 baseline |
+| 33 | Yes | Nothing to do |
+| 34 | No: rerun on public seeds, remove the exception | The held-out check allows no seed of 1000 or more in a tracked file. The two 24-invoice runs on seeds outside the public range had to leave the tree for that: their raw files are removed, and `results/runs.json` keeps each as a removed run with its trial count and cost. Rerun on level 7's public seeds, below |
+| 35 | Yes | Not mine to do: asking Angad is outside contact. The tension prototype and `docs/tension.md` are what he would review |
+| 36 | Yes, Angad agreed | `SIZES` in `engine/vandal/env/planning.py` has level 7: 24 invoices, five traps. Five dev plans (seeds 700 to 704) are in `tasks/`, each proved: the careful worker scores 1 and forgetting any live trap fails |
+
+**The salt.** `PAYBENCH_HELDOUT_SALT` is in `~/.paybench.env` and is read: 64 characters, 50
+distinct seeds drawn, none in the public range. `scripts/check_heldout_clean.py` passes with it.
+It was not printed. `scripts/run_arm.sh` used to export the whole file to the run; it now passes
+the API key only, so the salt never reaches a run's environment.
+
+**What changed under the written rule.** Haiku 5.5's harder group is 30 tasks (pass^1 0.81,
+pass^5 0.43) and its baseline group is 70 tasks, all passed on every attempt. Sonnet 5.5 is at
+1.00 in both.
+
+**What was measured**
+
+| Run | Result |
+| --- | --- |
+| Sonnet 5.5, level 7, five public plans, tools only | Cheapest plan in 2 of 5. One ran out of time (0). Mean 0.74, or 0.93 with the timeout left out. $6.14 |
+
+Estimate before the run: about $7.20, from $1.44 a task in the first pass.

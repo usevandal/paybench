@@ -17,8 +17,14 @@ whatever was done by then, which for a plan is a score of 0. A trial that broke 
 
 pass^k is the chance that k attempts at the same task are all right. For a task with n
 attempts of which c passed it is C(c, k) / C(n, k), averaged over tasks with at least k
-attempts. pass^1 is the plain pass rate. Plans on seeds from 9000 up are the proposed level 7 (24
-invoices), on seeds in neither split. Runs marked `"passk": true` in runs.json feed it.
+attempts. pass^1 is the plain pass rate. Runs marked `"passk": true` in runs.json feed it.
+
+A trap family is in the harder group if any model has failed any graded attempt at it on the dev
+split, in any run listed in runs.json, superseded runs included. Every other family is in the
+baseline group. The groups are worked out from the trials each time the tables are built.
+
+A run with `"removed"` set has no raw files here any more; the entry gives the reason, the
+commit that still holds them, and its trial count and cost, which still count.
 """
 
 import csv
@@ -42,6 +48,8 @@ ARMS = ("tools-only", "shell")
 
 def load(run: dict) -> list[dict]:
     rows = []
+    if run.get("removed"):
+        return rows
     for result in sorted((RESULTS / run["path"]).glob("*/result.json")):
         r = json.loads(result.read_text())
         agent = r.get("agent_result") or {}
@@ -62,7 +70,7 @@ def load(run: dict) -> list[dict]:
         rows.append({
             "run": run["path"], "subset": run.get("subset", ""), "model": run["model"], "arm": run.get("arm") or "", "trial": r["trial_name"],
             "task": task, "track": "plan" if plan else "ledger" if len(parts) == 1 else "trap",
-            "level": (int(parts[3]) // 100 if int(parts[3]) < 700 else 7) if plan else "", "invoices": int(parts[1]) if plan else "",
+            "level": int(parts[3]) // 100 if plan else "", "invoices": int(parts[1]) if plan else "",
             "seed": int(parts[3]) % 100 if plan else int(parts[2]) if len(parts) == 3 else "",
             "family": "" if plan or len(parts) != 3 else parts[0], "twin": "" if plan or len(parts) != 3 else parts[1],
             "score": "" if error else g["score"], "passed": "" if error else int(g["passed"]),
@@ -147,10 +155,18 @@ def passk_row(head: list, ts: list[dict]) -> list:
 PASSK_HEAD = ["Tasks", "Attempts a task", "pass^1", "pass^2", "pass^3", "pass^4", "pass^5", "Dollars lost", "Dollars left unpaid"]
 
 
-def sections(runs: list[dict], baseline: tuple[str, ...] = ()) -> dict[str, str]:
-    live = [r for r in runs if not r.get("superseded")]
+def harder_families(trials: list[dict]) -> list[str]:
+    """The written rule: a family any model has failed at least once, on any graded attempt."""
+    return sorted({t["family"] for t in trials if t["track"] == "trap" and not t["excluded"] and not t["passed"]})
+
+
+def sections(runs: list[dict]) -> dict[str, str]:
+    live = [r for r in runs if not r.get("superseded") and not r.get("removed")]
     trials = {r["path"]: load(r) for r in runs}
-    out = {}
+    every_trial = [t for ts in trials.values() for t in ts]
+    harder = harder_families(every_trial)
+    baseline = tuple(sorted({t["family"] for t in every_trial if t["track"] == "trap"} - set(harder)))
+    out = {"trap-groups": f"Harder ({len(harder)}): {', '.join(f'`{f}`' for f in harder) or 'none'}. Baseline ({len(baseline)}): {', '.join(f'`{f}`' for f in baseline) or 'none'}.\n"}
     plans = [t for r in live if r.get("table") == "plans" for t in trials[r["path"]]]
     for model in sorted({t["model"] for t in plans}):
         for arm in ARMS:
@@ -251,12 +267,15 @@ def sections(runs: list[dict], baseline: tuple[str, ...] = ()) -> dict[str, str]
             ts = [t for sub in sorted((RESULTS / r["path"]).glob("round-*")) for t in load({**r, "path": str(sub.relative_to(RESULTS))})]
             trials[r["path"]] = ts
             cost = sum(t["cost_usd"] for t in ts)
+        count = len(ts)
+        if r.get("removed"):
+            count, cost = r["trials"], r["cost_usd"]
         by_model[r["model"]] += cost
-        cost_rows.append([f"`{r['path']}`", r["date"], r["model"], r.get("agent", ""), r.get("arm") or "", len(ts), usd(cost)])
+        cost_rows.append([f"`{r['path']}`" + (" (removed)" if r.get("removed") else ""), r["date"], r["model"], r.get("agent", ""), r.get("arm") or "", count, usd(cost)])
     cost_rows += [[f"**All, {m}**", "", m, "", "", "", usd(c)] for m, c in sorted(by_model.items())]
-    cost_rows.append(["**All**", "", "", "", "", sum(len(t) for t in trials.values()), usd(sum(by_model.values()))])
+    cost_rows.append(["**All**", "", "", "", "", sum(len(t) for t in trials.values()) + sum(r["trials"] for r in runs if r.get("removed")), usd(sum(by_model.values()))])
     out["cost"] = table(["Run", "Date", "Model", "Agent", "Arm", "Trials", "Cost"], cost_rows)
-    excluded = [[f"`{r['path']}`", "whole run", r["superseded"]] for r in runs if r.get("superseded")]
+    excluded = [[f"`{r['path']}`", "whole run", r.get("superseded") or r["removed"]] for r in runs if r.get("superseded") or r.get("removed")]
     for r in live:
         for t in trials[r["path"]]:
             if t["excluded"]:
@@ -275,6 +294,7 @@ TITLES = {
     "plans-shell": "Payment plans, with a shell",
     "shell-use": "Shell arm, split by what the shell was used for",
     "traps-all-passed": "Trap families passed on every attempt, both twins",
+    "trap-groups": "Trap family groups, by the written rule",
     "traps": "Trap families",
     "ledger": "Ledger tasks",
     "break": "Break searches",
@@ -293,7 +313,7 @@ def title(name: str) -> str:
 
 def build() -> tuple[str, str, dict[str, str]]:
     listed = json.loads((RESULTS / "runs.json").read_text())
-    found = sections(listed["runs"], tuple(listed.get("baseline_families", ())))
+    found = sections(listed["runs"])
     trials = found.pop("_trials")
     doc = "# Tables\n\nWritten by `scripts/make_tables.py` from the raw files here. Do not edit.\n\nAll runs so far are on the public dev split. They are for calibration, not a leaderboard.\n"
     for name, body in found.items():

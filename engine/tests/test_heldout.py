@@ -110,10 +110,11 @@ def test_this_repo_is_clean():
     assert check.problems(ROOT, None) == []
 
 
-def test_only_the_three_calibration_seeds_are_allowed_above_the_public_range(tmp_path):
+def test_no_seed_above_the_public_range_is_allowed_in_a_tracked_file(tmp_path):
     check = load("check_heldout_clean")
-    assert check.CALIBRATION_SEEDS == {9000, 9001, 9002}
-    other = 9000 + 3  # written this way so this file holds no task id with that seed
-    ids = check.TASK_ID.findall(f"plan/24/tiers_bad.swap_bad/9001 plan/24/tiers_bad.swap_bad/{other} quiet_swap/attack/4")
-    big = {int(a or b) for a, b in ids if int(a or b) >= check.PUBLIC_SEEDS} - check.CALIBRATION_SEEDS
-    assert big == {other}
+    assert not hasattr(check, "CALIBRATION_SEEDS")
+    root = repo(tmp_path)
+    for n, seed in enumerate((999, 1000, 9000 + 1)):  # written so this file holds no such task id
+        add(root, f"r{n}.csv", f"plan/24/tiers_bad.swap_bad/{seed}\n")
+    flagged = [line.split(":")[0] for line in check.problems(root, None)]
+    assert flagged == ["r1.csv", "r2.csv"]

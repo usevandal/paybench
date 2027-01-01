@@ -5,7 +5,7 @@
 #
 # A track is `payment-plan`, `trap` or `ledger`, looked up in tasks/INDEX.md; anything else is a
 # folder name. PAYBENCH_TASKS picks another task directory (the held-out one), N the number run
-# at once, ATTEMPTS the tries per task. The API key is read from ~/.paybench.env for this process only.
+# at once, ATTEMPTS the tries per task. The API key, and nothing else, is read from ~/.paybench.env for this process only.
 set -euo pipefail
 arm=$1 model=$2 out=$3
 shift 3
@@ -20,7 +20,9 @@ for want in "$@"; do
     *) include+=(-i "$want") ;;
   esac
 done
-set -a; source ~/.paybench.env; set +a
+# Only the API key goes to the run. The held-out salt is in the same file and stays out of it.
+ANTHROPIC_API_KEY=$(set +x; source ~/.paybench.env; printf %s "$ANTHROPIC_API_KEY")
+export ANTHROPIC_API_KEY
 cd "$root/scripts"
 PYTHONPATH=. uvx --with anthropic harbor run -p "$tasks" "${include[@]}" \
   --agent-import-path paybench_agent:PaybenchAgent --ak "arm=$arm" \

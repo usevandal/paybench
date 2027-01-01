@@ -14,7 +14,7 @@ records. There are three kinds of task here. All are generated into `tasks/` by
 
 A plan is a size (how many vendors), a list of traps, each live (`_bad`) or harmless (`_ok`),
 and a seed: `plan/11/tiers_bad.credits_ok.split_ok.swap_bad/401`. `plan_level(n, seed)` draws
-the plan for level `n` (1 to 6: 5, 7, 9, 11, 13 and 18 vendors, with one to five traps). The
+the plan for level `n` (1 to 7: 5, 7, 9, 11, 13, 18 and 24 invoices, with one to five traps). The
 five traps are `tiers` (contract prices), `credits` (credit notes), `overpaid` (an old
 overpayment), `split` (a bill split to dodge approval) and `swap` (a bank account changed
 without a word).
@@ -69,7 +69,8 @@ The dev split (seeds 0 to 4) is in the repo. The held-out split is written by
 `scripts/sync_tasks.py --heldout` into `tasks-heldout/`, which git ignores. Its seeds and its
 folder names come from `PAYBENCH_HELDOUT_SALT` in `~/.paybench.env`; without it the command
 fails. Nothing made from the salt may be committed: `scripts/check_heldout_clean.py` runs in CI
-and, on a machine that has the salt, before every push.
+and, on a machine that has the salt, before every push. It allows no task id with a seed of 1000
+or more in any tracked file, with no exceptions, so calibration runs use public seeds too.
 
 ## Ledger tasks
 

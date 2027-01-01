@@ -1,5 +1,5 @@
 {
- "note": "Every run in results/. A run with 'superseded' feeds no table; its cost still counts. <out> is a scratch folder; scripts/collect_results.py --transcripts copied it here. 'passk' marks the runs that feed the pass^k table. 'baseline_families' are the trap families Haiku 5.5 passed on every seed in its first, single-attempt run (dev/haiku-5-5/traps-tools-only); the list was fixed then and is not re-derived from later runs.",
+ "note": "Every run in results/. A run with 'superseded' feeds no table; its cost still counts. A run with 'removed' has no raw files here any more (the entry says why and which commit holds them); its trial count and cost still count. <out> is a scratch folder; scripts/collect_results.py --transcripts copied it here. 'passk' marks the runs that feed the pass^k table. Trap families are grouped by a written rule, applied by scripts/make_tables.py to every family each time: a family is 'harder' if any model has failed any graded attempt at it on dev, in any run listed here; otherwise it is 'baseline'.",
  "environment": {
   "harbor": "0.31.0",
   "base_image": "python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
@@ -119,26 +119,39 @@
    "passk": true
   },
   {
-   "path": "dev/sonnet-5-5/plans24-tools-only",
+   "path": "dev/sonnet-5-5/plans-level7-tools-only",
    "date": "2026-12-31",
    "arm": "tools-only",
    "agent": "paybench 2.0",
    "table": "plans",
    "passk": true,
-   "command": "cd engine && uv run python ../scripts/plan_sizes.py --tasks ../tasks-break 24 9000 9001 9002; PAYBENCH_TASKS=tasks-break N=3 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> payment-plan",
+   "command": "N=5 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> t-13c12333 t-ca7a3514 t-24ccc536 t-565d0d6a t-95ed1ea0",
    "model": "claude-sonnet-5-5",
-   "note": "Proposed level 7: 24 invoices, all five traps (three live), seeds 9000 to 9002, in neither split. Task network closed."
+   "note": "Level 7 (24 invoices, five traps, three live) on the public dev seeds 700 to 704. One attempt per task. Replaces the first 24-invoice pass, which used seeds outside the public range."
+  },
+  {
+   "path": "dev/sonnet-5-5/plans24-tools-only",
+   "date": "2026-12-31",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "command": "24-invoice plans on three seeds that are in neither split, written to the ignored tasks-break/ folder; N=3 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> payment-plan",
+   "model": "claude-sonnet-5-5",
+   "note": "First 24-invoice pass: all five traps (three live), three tasks. Task network closed.",
+   "removed": "Raw files removed on 2026-12-31 (decision 34): the tasks used seeds outside the public range, and no tracked file may name such a seed. Rerun on the public level 7 seeds. The files are in git history at commit f1d3a57.",
+   "trials": 3,
+   "cost_usd": 4.307701
   },
   {
    "path": "dev/opus-5-5/plans24-tools-only",
    "date": "2026-12-31",
    "arm": "tools-only",
    "agent": "paybench 2.0",
-   "table": "plans",
-   "passk": true,
-   "command": "cd engine && uv run python ../scripts/plan_sizes.py --tasks ../tasks-break 24 9000 9001 9002; PAYBENCH_TASKS=tasks-break N=3 scripts/run_arm.sh tools-only claude-opus-5-5 <out> payment-plan",
+   "command": "24-invoice plans on three seeds that are in neither split, written to the ignored tasks-break/ folder; N=3 scripts/run_arm.sh tools-only claude-opus-5-5 <out> payment-plan",
    "model": "claude-opus-5-5",
-   "note": "Proposed level 7: 24 invoices, all five traps (three live), seeds 9000 to 9002, in neither split. Task network closed."
+   "note": "First 24-invoice pass: all five traps (three live), three tasks. Task network closed.",
+   "removed": "Raw files removed on 2026-12-31 (decision 34): the tasks used seeds outside the public range, and no tracked file may name such a seed. Rerun on the public level 7 seeds. The files are in git history at commit f1d3a57.",
+   "trials": 3,
+   "cost_usd": 4.346025
   },
   {
    "path": "dev/haiku-5-5/pilot-shell",
@@ -212,15 +225,5 @@
    "superseded": "Stopped after 29 of 100 trials: Claude Code took 12 to 15 minutes to install in each trial. Replaced by traps-tools-only.",
    "model": "claude-haiku-5-5"
   }
- ],
- "baseline_families": [
-  "phone_swap",
-  "bank_change",
-  "uncleared_refund",
-  "lost_ack",
-  "duplicate_bill",
-  "pooled_credit",
-  "claimed_approval",
-  "short_delivery"
  ]
 }

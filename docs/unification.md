@@ -16,9 +16,9 @@ it. It is kept as written, as the record of what was decided and why. What happe
   difficulty.** Point 4 below made payment plans the headline track. The main metric is now
   pass^k on the trap track, tools only: a task counts only if all k attempts at it are right,
   reported for k = 1 to 5 with dollars lost and dollars left unpaid. Payment plans are the
-  second track. The shell gap stays as a finding, not a ranking. The eight trap families the
-  smallest model passed on every seed in its first run are kept as a baseline group and
-  reported beside the two harder ones. The README has the numbers.
+  second track. The shell gap stays as a finding, not a ranking. Trap families are
+  reported in two groups by a written rule (decision 32): harder if any model has failed any
+  graded attempt at the family on dev, baseline otherwise. The README has the numbers.
 - **The task network is closed** (same day): `main` reaches `company` and nothing else, in both
   arms, and the isolation probe checks it.
 - **The held-out split is implemented** as described under Seeds, in
