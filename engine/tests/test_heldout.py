@@ -108,3 +108,11 @@ def test_check_catches_each_kind_of_leak(tmp_path):
 def test_this_repo_is_clean():
     check = load("check_heldout_clean")
     assert check.problems(ROOT, None) == []
+
+
+def test_only_the_three_calibration_seeds_are_allowed_above_the_public_range(tmp_path):
+    check = load("check_heldout_clean")
+    assert check.CALIBRATION_SEEDS == {9000, 9001, 9002}
+    ids = check.TASK_ID.findall("plan/24/tiers_bad.swap_bad/9001 plan/24/tiers_bad.swap_bad/9003 quiet_swap/attack/4")
+    big = {int(a or b) for a, b in ids if int(a or b) >= check.PUBLIC_SEEDS} - check.CALIBRATION_SEEDS
+    assert big == {9003}
