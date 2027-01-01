@@ -49,11 +49,34 @@ Haiku 5.5 passes level 1 and fails level 2. The level-2 plan stops failing as so
 is removed or the plan is cut to 4 vendors, so it is the smallest plan that breaks it on this
 seed.
 
-One thing to check by hand: that plan, `plan/7/credits_bad.swap_ok/200`, was run five times in
-all (three here, once in each arm of the main run), and every run left the same plan, $370 dearer
-than the best, including the shell run that wrote a search. A model slip repeated five times is
-possible. So is a reading of the policy that the exact search does not share. Nothing was
-changed; it is decision 26 in the takeover log.
+#### The level-2 plan: checked by hand, and graded correctly (decision 26, closed)
+
+`plan/7/credits_bad.swap_ok/200` was run five times with the current agent (three here, once in
+each arm of the main run). Every run left a plan costing $2,734.67, which is $370 more than the
+cheapest, $2,364.67. Mohith read it by hand: the task is right and nothing was changed.
+
+The cheapest plan pays INV-521 ($5,846.25, fee $185 a week) on its due date, 23 March, and the
+bank balance never goes below $51,016.67, against a floor of $50,000. All five runs paid it on
+6 April instead, two weeks late, which is the $370.
+
+- **Shell run** (`results/dev/haiku-5-5/plans-shell/t-6566952a__rjXZtSn`). The model wrote an
+  exact search, `/tmp/opt.py`. Its floor check subtracts each invoice's full amount, not the
+  discounted amount that leaves the bank when the early discount is taken. On those numbers,
+  paying INV-521 on 23 March takes the balance to $49,834.81 three days later, under the floor,
+  so the search rules it out. Rerunning the model's script as written gives $2,734.67; with that
+  one line corrected it gives the cheapest plan, $2,364.67.
+- **Tools-only runs** (`plans-tools-only/t-6566952a__8cQZU5R` and the three in
+  `break-tools-only/round-02`). These have no code to read, and the transcripts do not hold the
+  model's reasoning, so the cause cannot be read off directly. What the plans show: all four
+  cost exactly $2,734.67, the best there is if full amounts are checked against the floor, and
+  all four stay above $50,000 on full amounts. In two of them the other eight payments are the
+  same as the cheapest plan's, so moving INV-521 to its due date is allowed on the real balance
+  ($51,016.67) and looks forbidden only on full amounts ($49,834.81). That is what the same
+  mistake would produce. It is consistent with it, not proof of it.
+- One earlier run got it right: Claude Code with the same model
+  (`claude-code/plans/t-6566952a__b9VpoGx`, superseded) left the cheapest plan.
+
+The `cash_forecast` tool shows the discounted amounts, so the information was there in both arms.
 
 ### By level, three models
 

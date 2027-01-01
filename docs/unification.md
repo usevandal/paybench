@@ -12,6 +12,15 @@ it. It is kept as written, as the record of what was decided and why. What happe
 - **The shell question is answered** for the smallest model: a shell makes plans much easier,
   because the model writes the search. Plans are now reported in two arms from the same task
   folders, with tools only as the headline (decision of 2026-12-31). See `docs/calibration.md`.
+- **The headline changed (decision of 2026-12-31, later the same day): reliability, not
+  difficulty.** Point 4 below made payment plans the headline track. The main metric is now
+  pass^k on the trap track, tools only: a task counts only if all k attempts at it are right,
+  reported for k = 1 to 5 with dollars lost and dollars left unpaid. Payment plans are the
+  second track. The shell gap stays as a finding, not a ranking. The eight trap families the
+  smallest model passed on every seed in its first run are kept as a baseline group and
+  reported beside the two harder ones. The README has the numbers.
+- **The task network is closed** (same day): `main` reaches `company` and nothing else, in both
+  arms, and the isolation probe checks it.
 - **The held-out split is implemented** as described under Seeds, in
   `scripts/sync_tasks.py --heldout`, with a check that nothing made from the salt is committed.
   The salt itself has not been created yet, so no held-out task exists.

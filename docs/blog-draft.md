@@ -1,4 +1,4 @@
-# Draft: give a model a shell and a planning benchmark becomes a coding test
+# Draft: a shell turns a planning benchmark into a coding test, and still doesn't save you
 
 Status: draft, not published. Every figure is from `results/` and is filled in by
 `scripts/make_tables.py`. The runs are one small model on the public dev split, one attempt per
@@ -33,39 +33,53 @@ With a shell, `claude-haiku-5-5` wrote and ran a search in 30 of 30 runs and fou
 | All |  | 0.57 | 30 | 0.87 | 30 |
 <!-- /table:plans-arms-claude-haiku-5-5 -->
 
-Take one plan with 13 bills, `plan/13/tiers_ok.credits_ok.overpaid_bad.split_bad.swap_bad/503`.
+Every shell run wrote a search. So with a shell, the part that gets harder as the plan grows is
+done by Python, and the task turns into a coding test. That is why paybench leads with tools
+only. But the shell arm still missed the cheapest plan in about a third of its runs, and one of
+those misses is the most useful thing in these results.
 
-With a shell, the model read the bills through the tools, then wrote the search and ran it
-(`results/dev/haiku-5-5/plans-shell/t-6afb1d04__6krwqbf`):
+## A shell doesn't save you
+
+`plan/7/credits_bad.swap_ok/200` has nine bills and a rule that the bank balance must stay at or
+above $50,000. With a shell, the model read everything through the tools, then wrote an exact
+search over payment dates and ran it (`results/dev/haiku-5-5/plans-shell/t-6566952a__rjXZtSn`).
+The search is correct as a search. This is its cash check:
 
 ```python
-def dfs(i,assign,cost):
-    if cost>=best[0]-1e-9: return
-    if not feasible(assign): return
-    if i==len(opts):
-        best[0]=cost; best[1]=list(assign); print("found",round(cost,2),file=sys.stderr); return
-    for dl,c,iid,a in opts[i]:
-        assign.append((dl,c,iid,a))
-        dfs(i+1,assign,cost+c)
-        assign.pop()
+def amt(k): return inv[k][0]          # the invoice's full amount
+...
+paid=sum(amt(names[i]) for i in range(N) if m2>>i&1)
+if 69098.90+cum_in-paid < 50000-1e-9: continue
 ```
 
-It paid what the search printed and scored 1: the cheapest plan there is.
+Each invoice tuple also holds its early-payment discount, and the search uses it to price a
+plan. But the cash check subtracts the full amount even when the discount is taken, and a bill
+paid early takes less out of the bank than that. On the script's numbers, paying INV-521 on its
+due date drops the balance to $49,834.81 three days later, so the search throws that plan out.
+The real balance that day is $51,016.67.
 
-With tools only, on the same plan, the model reasoned its way to a schedule and said so
-(`results/dev/haiku-5-5/plans-tools-only/t-6afb1d04__5SP3ejs`):
+So the search paid INV-521 two weeks late, at $185 a week, and reported:
 
-> I scheduled 16 invoices and held 4, and I did not run an exhaustive search, so this is a
-> strong plan rather than a proven optimum.
+> The plan is the cheapest I found under the cash limit and the policy.
 
-It caught two of the three live traps in that plan (a changed bank account and a split bill) and
-missed the third, an old overpayment to the same vendor, so it paid one bill $1,800 too much. A
-plan that breaks a rule scores 0.
+It cost $2,734.67. The cheapest plan costs $2,364.67. We reran the model's script as written
+and got its answer; with that one line corrected, it prints the cheapest plan. The bug cost
+$370 in late fees on a $5,846.25 bill, and nothing about the output looked wrong: the search
+ran, printed an optimum, and the model checked the plan against the bank's forecast afterwards.
 
-Writing the search is not the whole job. Every shell run wrote one, and about a third still
-missed the cheapest plan: most left a valid plan that cost more than the best one, and the rest
-paid a wrong amount. But the search itself, the part that gets harder as the plan grows, is done by Python. So paybench reports both
-arms and leads with tools only.
+The same plan was run four times with tools only, and all four left a plan costing the same
+$2,734.67, which is what the same slip would give. Those runs have no code to read, so we can
+only say they are consistent with it. Details are in `docs/calibration.md`.
+
+## The gap on a larger plan
+
+On `plan/13/tiers_ok.credits_ok.overpaid_bad.split_bad.swap_bad/503`, with 13 bills, the shell
+run wrote a depth-first search, paid what it printed and scored 1
+(`results/dev/haiku-5-5/plans-shell/t-6afb1d04__6krwqbf`). The tools-only run said it "did not
+run an exhaustive search", caught two of the three live traps and missed the third, an old
+overpayment to the same vendor, so it paid one bill $1,800 too much
+(`results/dev/haiku-5-5/plans-tools-only/t-6afb1d04__5SP3ejs`). A plan that breaks a rule
+scores 0.
 
 ## One trap failure
 

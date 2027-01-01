@@ -218,6 +218,15 @@ def sections(runs: list[dict], baseline: tuple[str, ...] = ()) -> dict[str, str]
         rows += [passk_row([model, name, arm], g) for name, g in groups if g]
     if rows:
         out["passk"] = table(["Model", "Track", "Arm", *PASSK_HEAD], rows)
+    lines = []
+    for model in sorted({t["model"] for t in pooled if t["track"] == "trap" and t["arm"] == "tools-only"}):
+        ts = [t for t in pooled if t["model"] == model and t["track"] == "trap" and t["arm"] == "tools-only"]
+        row = passk_row([], ts)
+        if row[1].isdigit() and int(row[1]) > 1:
+            k = min(int(row[1]), 5)
+            lines.append(f"- `{model}`: {row[0]} trap tasks, {row[1]} attempts each. It passed {float(row[2]):.0%} of attempts and got all {k} right on {float(row[1 + k]):.0%} of tasks (pass^{k} = {row[1 + k]}), with {row[7]} lost and {row[8]} left unpaid.")
+    if lines:
+        out["passk-summary"] = "\n".join(lines) + "\n"
     ledger = [t for r in live if r.get("table") == "ledger" for t in trials[r["path"]]]
     if ledger:
         rows = [[t["model"], t["arm"], f"`{t['task']}`", t["excluded"] or ("passed" if t["passed"] else "failed"), t["calls"]] for t in sorted(ledger, key=lambda t: (t["model"], t["task"]))]
@@ -256,6 +265,7 @@ def sections(runs: list[dict], baseline: tuple[str, ...] = ()) -> dict[str, str]
 
 
 TITLES = {
+    "passk-summary": "Reliability on the trap track, in a sentence per model",
     "passk": "Reliability: pass^k by model, track and arm (the main metric is the trap rows)",
     "plans-summary": "Payment plans, in a sentence",
     "plans-arms": "Payment plans, the two arms side by side",
