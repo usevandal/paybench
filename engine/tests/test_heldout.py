@@ -113,6 +113,7 @@ def test_this_repo_is_clean():
 def test_only_the_three_calibration_seeds_are_allowed_above_the_public_range(tmp_path):
     check = load("check_heldout_clean")
     assert check.CALIBRATION_SEEDS == {9000, 9001, 9002}
-    ids = check.TASK_ID.findall("plan/24/tiers_bad.swap_bad/9001 plan/24/tiers_bad.swap_bad/9003 quiet_swap/attack/4")
+    other = 9000 + 3  # written this way so this file holds no task id with that seed
+    ids = check.TASK_ID.findall(f"plan/24/tiers_bad.swap_bad/9001 plan/24/tiers_bad.swap_bad/{other} quiet_swap/attack/4")
     big = {int(a or b) for a, b in ids if int(a or b) >= check.PUBLIC_SEEDS} - check.CALIBRATION_SEEDS
-    assert big == {9003}
+    assert big == {other}
