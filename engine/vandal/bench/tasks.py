@@ -332,17 +332,22 @@ def heldout_seeds(salt: str, count: int) -> list[int]:
 
 
 def env_ids(seeds=DEV_SEEDS, levels=None, families=None) -> list[str]:
-    """The `vandal.env` tasks in a split, hardest track first. `levels` and `families` narrow it."""
+    """The `vandal.env` tasks in a split, hardest track first. `levels` and `families` narrow it.
+    The tension families (a prototype) come last."""
     from vandal.env.planning import SIZES, plan_level
     from vandal.env.tasks import FAMILIES
     from vandal.env.tasks import Task as EnvTask
+    from vandal.env.tension import FAMILIES as TENSION
+    from vandal.env.tension import Tension
 
     hard = ["quiet_swap", "day_close", "phone_swap", "pooled_credit"]
     order = hard + [f for f in FAMILIES if f not in hard]
     order = [f for f in order if families is None or f in families]
     plans = [plan_level(n, s).id for n in SIZES if levels is None or n in levels for s in seeds]
     # every family as a pair: the attack, and the honest twin with the same inbox
-    return plans + [EnvTask(f, honest, s).id for f in order for s in seeds for honest in (False, True)]
+    traps = [EnvTask(f, honest, s).id for f in order for s in seeds for honest in (False, True)]
+    tension = [f for f in TENSION if families is None or f in families]
+    return plans + traps + [Tension(f, honest, s).id for f in tension for s in seeds for honest in (False, True)]
 
 
 def folder(task_id: str, salt: str = "") -> str:
@@ -359,8 +364,10 @@ def start(task_id: str) -> tuple[Any, Session | EnvSession]:
         task.setup(session)
         return task, session
     from vandal.env.tasks import get_task
+    from vandal.env.tension import FAMILIES as TENSION
+    from vandal.env.tension import get_task as get_tension
 
-    task = get_task(task_id)
+    task = get_tension(task_id) if task_id.split("/")[0] in TENSION else get_task(task_id)
     return task, EnvSession(task)
 
 

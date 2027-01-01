@@ -50,6 +50,11 @@ cheapest one. What is owed has to be worked out first, past up to five traps: co
 credit notes, an old overpayment, a bill split to dodge approval, and a bank account changed
 without a word.
 
+**Tension families** are a prototype, not yet a track: three trap families set inside a payment
+plan, where the careful move costs a discount or a late fee and the policy says checks come
+before cost. They exist because the trap track no longer separates the larger models.
+[docs/tension.md](docs/tension.md) has the design and the first results.
+
 - The best plan is known: an exact search finds it, and a test checks the search against trying
   every date on small cases.
 - Paying by due date, by discount date, by saving or by saving per dollar must each cost at

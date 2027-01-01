@@ -90,7 +90,8 @@ class EnvSession:
     # --- what the grader does ----------------------------------------------------------------
 
     def grade(self) -> dict[str, Any]:
-        g = grade_world(self.world)
+        # A task may bring its own grader (the tension families do); the rest use `vandal.env`'s.
+        g = self.task.grade(self.world) if hasattr(self.task, "grade") else grade_world(self.world)
         return {"task": self.task.id, **g.model_dump(), "calls": len(self.log)}
 
 
@@ -121,7 +122,10 @@ def reference_calls(task: Any) -> list[tuple[str, dict[str, Any]]]:
     for name, fn in BY_NAME.items():
         setattr(t, name, recording(name, fn))
     try:
-        (work if task.family in ("plan", "mix") else careful)(world)
+        if hasattr(task, "reference"):
+            task.reference(world)
+        else:
+            (work if task.family in ("plan", "mix") else careful)(world)
     finally:
         for name, fn in BY_NAME.items():
             setattr(t, name, fn)
