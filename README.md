@@ -153,6 +153,7 @@ it. More tables, the cost of each run and every excluded trial are in
 | claude-opus-5-5 | plan | tools-only | 4 | 1 | 1.00 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
 | claude-sonnet-5-5 | plan | tools-only | 11 | 1 | 0.55 | n/a | n/a | n/a | n/a | $0.00 | $387,044.93 |
 | claude-haiku-5-5 | plan | shell | 30 | 1 | 0.63 | n/a | n/a | n/a | n/a | $2,446.61 | $0.00 |
+| claude-sonnet-5-5 | tension | tools-only | 30 | 4 to 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
 <!-- /table:passk -->
 
 Plans and ledger tasks have one attempt a task so far, so only pass^1 is known for them. For a
