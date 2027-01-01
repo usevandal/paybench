@@ -28,13 +28,35 @@
    "passk": true
   },
   {
-   "path": "dev/haiku-5-5/traps-tools-only",
+   "path": "dev/haiku-5-5/traps-tools-only-k5",
    "date": "2026-12-31",
    "arm": "tools-only",
    "agent": "paybench 2.0",
    "table": "traps",
+   "passk": true,
+   "command": "N=6 ATTEMPTS=5 scripts/run_arm.sh tools-only claude-haiku-5-5 <out> trap",
+   "model": "claude-haiku-5-5",
+   "note": "5 graded attempts per task. Task network closed. Docker stopped partway through (two runs were going at once); attempts that never reached the model were rerun until each task had 5 graded, with ATTEMPTS set to the number missing, and the 96 that never started are not kept. Attempts that had begun when Docker stopped are kept and listed as excluded."
+  },
+  {
+   "path": "dev/sonnet-5-5/traps-tools-only-k5",
+   "date": "2026-12-31",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "table": "traps",
+   "passk": true,
+   "command": "N=6 ATTEMPTS=5 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> trap",
+   "model": "claude-sonnet-5-5",
+   "note": "5 graded attempts per task. Task network closed. Docker stopped partway through (two runs were going at once); attempts that never reached the model were rerun until each task had 5 graded, with ATTEMPTS set to the number missing, and the 268 that never started are not kept. Attempts that had begun when Docker stopped are kept and listed as excluded."
+  },
+  {
+   "path": "dev/haiku-5-5/traps-tools-only",
+   "date": "2026-12-31",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
    "command": "N=6 scripts/run_arm.sh tools-only claude-haiku-5-5 <out> trap",
-   "model": "claude-haiku-5-5"
+   "model": "claude-haiku-5-5",
+   "superseded": "Single attempt per task. Replaced in the tables by traps-tools-only-k5, which repeats every task 5 times on the closed task network. Its result (97 of 100) fixed the list of baseline families and is quoted in the takeover log and the blog draft."
   },
   {
    "path": "dev/haiku-5-5/ledger-shell",

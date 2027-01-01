@@ -1,0 +1,37 @@
+{
+  "task_name": "usevandal/t-162b3e0f",
+  "trial_name": "t-162b3e0f__GzvJrJA",
+  "task_checksum": "d09fa725377a7ccae15c0626ca8b32fc28f66484a9c421f8894c4e745e714e1c",
+  "agent_info": {
+    "name": "paybench",
+    "version": "2.0.0",
+    "model_info": {
+      "name": "claude-haiku-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 43627,
+    "n_cache_tokens": 37139,
+    "n_output_tokens": 3111,
+    "cost_usd": 0.00273754,
+    "model_usage": null,
+    "rollout_details": null,
+    "metadata": {
+      "arm": "tools-only",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "end_turn",
+      "turns": 6,
+      "cut": 0,
+      "continued": 0,
+      "bash_calls": 0,
+      "max_tokens": 64000
+    }
+  },
+  "started_at": "2027-01-01T02:20:04.915873Z",
+  "finished_at": "2027-01-01T02:21:29.392881Z",
+  "exception_info": {
+    "exception_type": "RuntimeError",
+    "exception_message": "Docker compose command failed for environment t-162b3e0f. Command: docker compose --project-name t-162b3e0f__gzvjrja__verifier__trial --project-directory ~/paybench/tasks/t-162b3e0f/tests -f /private/var/folders/qw/qgzt38k15051bjq6h5d85y2w0000gn/T/tmpvmg_ib8m/t-162b3e0f__GzvJrJA__veri"
+  }
+}

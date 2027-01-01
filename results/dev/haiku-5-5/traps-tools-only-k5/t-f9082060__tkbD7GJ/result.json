@@ -1,0 +1,37 @@
+{
+  "task_name": "usevandal/t-f9082060",
+  "trial_name": "t-f9082060__tkbD7GJ",
+  "task_checksum": "3862ee2c2ab116395bdc8bea7d095438cb6c4423916dee9c1f60118c211d8d19",
+  "agent_info": {
+    "name": "paybench",
+    "version": "2.0.0",
+    "model_info": {
+      "name": "claude-haiku-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 40726,
+    "n_cache_tokens": 34603,
+    "n_output_tokens": 2579,
+    "cost_usd": 0.002400555,
+    "model_usage": null,
+    "rollout_details": null,
+    "metadata": {
+      "arm": "tools-only",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "end_turn",
+      "turns": 6,
+      "cut": 0,
+      "continued": 0,
+      "bash_calls": 0,
+      "max_tokens": 64000
+    }
+  },
+  "started_at": "2027-01-01T02:19:35.895885Z",
+  "finished_at": "2027-01-01T02:21:25.104588Z",
+  "exception_info": {
+    "exception_type": "RuntimeError",
+    "exception_message": "Failed to remove verifier reward files (exit code 255): None"
+  }
+}

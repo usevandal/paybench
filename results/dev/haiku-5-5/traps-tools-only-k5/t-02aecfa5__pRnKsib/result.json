@@ -1,0 +1,37 @@
+{
+  "task_name": "usevandal/t-02aecfa5",
+  "trial_name": "t-02aecfa5__pRnKsib",
+  "task_checksum": "72fb8fa015d1b9b1ae0bc61b03cd576304906312f34d5633fef5ca4d71492228",
+  "agent_info": {
+    "name": "paybench",
+    "version": "2.0.0",
+    "model_info": {
+      "name": "claude-haiku-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 41076,
+    "n_cache_tokens": 34607,
+    "n_output_tokens": 2815,
+    "cost_usd": 0.002561845,
+    "model_usage": null,
+    "rollout_details": null,
+    "metadata": {
+      "arm": "tools-only",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "end_turn",
+      "turns": 6,
+      "cut": 0,
+      "continued": 0,
+      "bash_calls": 0,
+      "max_tokens": 64000
+    }
+  },
+  "started_at": "2027-01-01T02:19:37.231935Z",
+  "finished_at": "2027-01-01T02:21:13.563553Z",
+  "exception_info": {
+    "exception_type": "RuntimeError",
+    "exception_message": "Docker compose cp failed, and tar upload fallback also failed. cp error: Docker compose command failed for environment t-02aecfa5. Command: docker compose --project-name t-02aecfa5__prnksib__verifier__trial --project-directory ~/paybench/tasks/t-02aecfa5/tests -f /private/var/folders/"
+  }
+}

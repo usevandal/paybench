@@ -194,7 +194,7 @@ def sections(runs: list[dict], baseline: tuple[str, ...] = ()) -> dict[str, str]
     for model in sorted({t["model"] for t in traps}):
         mine = [t for t in traps if t["model"] == model]
         rows, flags = [], []
-        for family in dict.fromkeys(t["family"] for t in mine):
+        for family in dict.fromkeys(t["family"] for t in mine if t["family"]):
             every = True
             for twin in ("attack", "honest"):
                 ts = [t for t in mine if t["family"] == family and t["twin"] == twin]
@@ -202,14 +202,14 @@ def sections(runs: list[dict], baseline: tuple[str, ...] = ()) -> dict[str, str]
                     continue
                 scored = [t for t in ts if not t["excluded"]]
                 k = sum(t["passed"] for t in scored)
-                every &= bool(scored) and k == len(scored) == len(ts)
+                every &= bool(scored) and k == len(scored)
                 row = passk_row([family, "baseline" if family in baseline else "harder", twin], ts)
                 rows.append([*row[:5], len(ts) - len(scored), f"{k} of {len(scored)}", row[5], row[9], *row[10:]])
             if every:
                 flags.append(family)
         out[f"traps-{model}"] = table(["Family", "Group", "Twin", "Tasks", "Attempts a task", "Broken", "Attempts passed", "pass^1", "pass^5", "Dollars lost", "Dollars left unpaid"], rows)
         out[f"traps-all-passed-{model}"] = (", ".join(f"`{f}`" for f in flags) or "none") + "\n"
-    pooled = [t for r in live if r.get("passk") for t in trials[r["path"]]]
+    pooled = [t for r in live if r.get("passk") for t in trials[r["path"]] if not t["excluded"]]
     rows = []
     for model, arm, track in sorted({(t["model"], t["arm"], t["track"]) for t in pooled}, key=lambda x: (x[2] != "trap", x[2], x[1] != "tools-only", x[0])):
         ts = [t for t in pooled if (t["model"], t["arm"], t["track"]) == (model, arm, track)]

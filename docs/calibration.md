@@ -146,6 +146,8 @@ Output: `results/dev/sizes/build-times.json`.
 | --- | --- | --- | --- | --- | --- | --- |
 | `dev/haiku-5-5/plans-tools-only` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | tools-only | 30 | $2.42 |
 | `dev/haiku-5-5/plans-shell` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | shell | 30 | $0.70 |
+| `dev/haiku-5-5/traps-tools-only-k5` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | tools-only | 506 | $1.80 |
+| `dev/sonnet-5-5/traps-tools-only-k5` | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 504 | $25.55 |
 | `dev/haiku-5-5/traps-tools-only` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | tools-only | 100 | $0.36 |
 | `dev/haiku-5-5/ledger-shell` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | shell | 6 | $0.02 |
 | `dev/haiku-5-5/ledger-tools-only` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | tools-only | 6 | $0.01 |
@@ -162,10 +164,10 @@ Output: `results/dev/sizes/build-times.json`.
 | `dev/haiku-5-5/claude-code/pilot` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 1 | $0.02 |
 | `dev/haiku-5-5/claude-code/plans` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 30 | $1.15 |
 | `dev/haiku-5-5/claude-code/traps-stopped` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 29 | $0.15 |
-| **All, claude-haiku-5-5** |  | claude-haiku-5-5 |  |  |  | $8.62 |
+| **All, claude-haiku-5-5** |  | claude-haiku-5-5 |  |  |  | $10.41 |
 | **All, claude-opus-5-5** |  | claude-opus-5-5 |  |  |  | $8.52 |
-| **All, claude-sonnet-5-5** |  | claude-sonnet-5-5 |  |  |  | $8.09 |
-| **All** |  |  |  |  | 312 | $25.22 |
+| **All, claude-sonnet-5-5** |  | claude-sonnet-5-5 |  |  |  | $33.65 |
+| **All** |  |  |  |  | 1322 | $52.57 |
 <!-- /table:cost -->
 
 ## Next, before the held-out set is built

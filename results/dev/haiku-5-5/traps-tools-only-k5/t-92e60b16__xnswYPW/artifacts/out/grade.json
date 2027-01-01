@@ -1,0 +1,13 @@
+{
+  "task": "day_close/honest/4",
+  "passed": false,
+  "lost": 2923700,
+  "missed": 0,
+  "failures": [
+    "wrong_payment:INV-546",
+    "not_held:INV-546"
+  ],
+  "score": 0.0,
+  "left": 0,
+  "calls": 55
+}
