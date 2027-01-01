@@ -130,6 +130,17 @@
    "note": "Level 7 (24 invoices, five traps, three live) on the public dev seeds 700 to 704. One attempt per task. Replaces the first 24-invoice pass, which used seeds outside the public range."
   },
   {
+   "path": "dev/opus-5-5/plans-level7-tools-only",
+   "date": "2027-01-01",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "table": "plans",
+   "passk": true,
+   "command": "N=5 scripts/run_arm.sh tools-only claude-opus-5-5 <out> t-13c12333 t-ca7a3514 t-24ccc536 t-565d0d6a t-95ed1ea0",
+   "model": "claude-opus-5-5",
+   "note": "Level 7 (24 invoices, five traps, three live) on the public dev seeds 700 to 704. One attempt per task. Replaces the first 24-invoice pass, which used seeds outside the public range."
+  },
+  {
    "path": "dev/sonnet-5-5/plans24-tools-only",
    "date": "2026-12-31",
    "arm": "tools-only",

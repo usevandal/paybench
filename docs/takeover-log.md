@@ -451,5 +451,26 @@ pass^5 0.43) and its baseline group is 70 tasks, all passed on every attempt. So
 | Run | Result |
 | --- | --- |
 | Sonnet 5.5, level 7, five public plans, tools only | Cheapest plan in 2 of 5. One ran out of time (0). Mean 0.74, or 0.93 with the timeout left out. $6.14 |
+| Opus 5.5, the same five plans (2027-01-01) | Cheapest plan in 1 of 5. Two valid plans at 0.98 and 0.97. Two scored 0: each left one invoice out of the plan and reported it as done. Mean 0.59. $7.82 |
+| Oracle, do-nothing and probe in Docker on the five level 7 folders | 5 score 1, 5 score 0, 5 no leak |
 
-Estimate before the run: about $7.20, from $1.44 a task in the first pass.
+Estimates before the runs: about $7.20 each, from $1.44 a task in the first pass.
+
+What the numbers say: on public seeds level 7 takes both larger models well below 1, which the
+first 24-invoice pass (0.92 and 0.95 on other seeds) did not show. The samples are five plans,
+one attempt each. Opus's two zeros are dropped invoices, not dearer plans.
+
+**The spend gate** was raised to $110 on 2027-01-01 (Mohith chose "Sonnet first" from the
+estimates: Sonnet on the tension tasks and Opus on level 7 now, Opus on the tension tasks
+only after he has seen Sonnet's result).
+
+**Decisions to confirm**
+
+37. The raw files of the two removed 24-invoice runs are gone from the tree, which "weak results
+    stay in" would normally forbid. Removing the seed exception left no other way to keep the
+    check clean. Their cost and trial counts are still in the tables, and the files are in git
+    history at `f1d3a57`. Recommendation: accept.
+38. Level 7 ran once per task. Opus's two dropped invoices suggest the plan track has a
+    reliability story of its own. Recommendation: if plans stay a reported track, run levels 6
+    and 7 five times each on the larger models (about $115 at the per-task costs measured so far) before fixing the
+    held-out levels.

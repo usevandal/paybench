@@ -75,7 +75,8 @@ With a shell, `claude-haiku-5-5` wrote and ran a search in 30 of 30 runs and fou
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
 | 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| All |  | 4 | 0 | 0 | 4 of 4 | 1.00 | 1.00 to 1.00 | 1.00 |
+| 7 | 24 | 5 | 0 | 0 | 1 of 5 | 0.59 | 0.19 to 0.99 | 0.59 |
+| All |  | 9 | 0 | 0 | 5 of 9 | 0.77 | 0.44 to 1.00 | 0.77 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
 ## Payment plans, tools only (the headline arm): claude-sonnet-5-5
@@ -188,7 +189,7 @@ With a shell, `claude-haiku-5-5` wrote and ran a search in 30 of 30 runs and fou
 | claude-sonnet-5-5 | trap, baseline families | tools-only | 70 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
 | claude-haiku-5-5 | ledger | shell | 6 | 1 | 0.83 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
 | claude-haiku-5-5 | plan | tools-only | 30 | 1 | 0.33 | n/a | n/a | n/a | n/a | $1,800.00 | $1,868,882.31 |
-| claude-opus-5-5 | plan | tools-only | 4 | 1 | 1.00 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
+| claude-opus-5-5 | plan | tools-only | 9 | 1 | 0.56 | n/a | n/a | n/a | n/a | $0.00 | $11,238.75 |
 | claude-sonnet-5-5 | plan | tools-only | 11 | 1 | 0.55 | n/a | n/a | n/a | n/a | $0.00 | $387,044.93 |
 | claude-haiku-5-5 | plan | shell | 30 | 1 | 0.63 | n/a | n/a | n/a | n/a | $2,446.61 | $0.00 |
 <!-- /table:passk -->
@@ -244,6 +245,7 @@ With a shell, `claude-haiku-5-5` wrote and ran a search in 30 of 30 runs and fou
 | `dev/sonnet-5-5/plans-tools-only` | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 6 | $3.79 |
 | `dev/opus-5-5/plans-tools-only` | 2026-12-31 | claude-opus-5-5 | paybench 2.0 | tools-only | 4 | $4.17 |
 | `dev/sonnet-5-5/plans-level7-tools-only` | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 5 | $6.14 |
+| `dev/opus-5-5/plans-level7-tools-only` | 2027-01-01 | claude-opus-5-5 | paybench 2.0 | tools-only | 5 | $7.82 |
 | `dev/sonnet-5-5/plans24-tools-only` (removed) | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 3 | $4.31 |
 | `dev/opus-5-5/plans24-tools-only` (removed) | 2026-12-31 | claude-opus-5-5 | paybench 2.0 | tools-only | 3 | $4.35 |
 | `dev/haiku-5-5/pilot-shell` | 2026-12-30 | claude-haiku-5-5 | paybench 2.0 | shell | 1 | $0.02 |
@@ -255,9 +257,9 @@ With a shell, `claude-haiku-5-5` wrote and ran a search in 30 of 30 runs and fou
 | `dev/haiku-5-5/claude-code/plans` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 30 | $1.15 |
 | `dev/haiku-5-5/claude-code/traps-stopped` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 29 | $0.15 |
 | **All, claude-haiku-5-5** |  | claude-haiku-5-5 |  |  |  | $10.41 |
-| **All, claude-opus-5-5** |  | claude-opus-5-5 |  |  |  | $25.27 |
+| **All, claude-opus-5-5** |  | claude-opus-5-5 |  |  |  | $33.09 |
 | **All, claude-sonnet-5-5** |  | claude-sonnet-5-5 |  |  |  | $39.78 |
-| **All** |  |  |  |  | 1412 | $75.46 |
+| **All** |  |  |  |  | 1417 | $83.28 |
 <!-- /table:cost -->
 
 ## Excluded runs and trials
