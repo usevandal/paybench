@@ -163,7 +163,9 @@ def test_every_shell_trial_the_tables_label_is_in_the_kept_file_and_every_transc
     shell = {f"{row['run']}/{row['trial']}" for row in csv.DictReader((ROOT / "results" / "trials.csv").open()) if row["arm"] == "shell"}
     assert kept and kept <= shell
     listed = t.manifest()["runs"]
-    for run in {p.parent.parent.relative_to(ROOT / "results").as_posix() for p in (ROOT / "results").rglob(t.NAME)}:
+    known = {r["path"] for r in json.loads((ROOT / "results" / "runs.json").read_text())["runs"]}
+    assert set(listed) <= known
+    for run in {p.parent.parent.relative_to(ROOT / "results").as_posix() for p in (ROOT / "results").rglob(t.NAME)} & known:
         assert listed[run]["transcripts"] == len(t.local(run)), run  # run `transcripts.py pack` and upload
 
 

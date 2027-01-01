@@ -50,6 +50,12 @@
    "sha256": "a622c6899ed20f11c4533f0e14d4b7f78f5352d4a2f98b73810ecab61186023b",
    "transcripts": 5
   },
+  "dev/opus-5-5/plans-level7-tools-only-k5": {
+   "asset": "dev__opus-5-5__plans-level7-tools-only-k5.tar",
+   "bytes": 2652160,
+   "sha256": "c8e6c916b81fcd1bce71886abd5b28ebcdd2669b04e1376145e32cdfaeb8604b",
+   "transcripts": 25
+  },
   "dev/opus-5-5/plans-tools-only": {
    "asset": "dev__opus-5-5__plans-tools-only.tar",
    "bytes": 276480,
@@ -67,6 +73,12 @@
    "bytes": 870400,
    "sha256": "0967775582ab22362e6bb2af369f229b94f06fa805d8a27856b3d5e979d24f32",
    "transcripts": 5
+  },
+  "dev/sonnet-5-5/plans-level7-tools-only-k5": {
+   "asset": "dev__sonnet-5-5__plans-level7-tools-only-k5.tar",
+   "bytes": 3655680,
+   "sha256": "2685849e90ca3b0a9426ecd763ea29967b10604d4cc04a0dd9a6cce2d7ebe2e9",
+   "transcripts": 25
   },
   "dev/sonnet-5-5/plans-tools-only": {
    "asset": "dev__sonnet-5-5__plans-tools-only.tar",
