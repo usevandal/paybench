@@ -318,3 +318,105 @@ Opus at most about $12 for four (it cost $4.17). Model runs stopped here.
     invoices. Recommendation: rename the column to "invoices" once you agree.
 30. `engine/.DS_Store` is tracked in git and keeps changing. Left alone. Recommendation: remove
     it from the repo.
+
+## 2026-12-31: Direction change, reliability as the headline
+
+Mohith answered decisions 22 to 30 and changed the headline from difficulty to reliability:
+pass^k on the trap track, tools only. The spend gate was raised to $85 since takeover.
+
+**Decisions answered**
+
+| No. | Answer | What was done |
+| --- | --- | --- |
+| 22 | Count timeouts as 0 | A timed-out trial is graded on what was done by then. Plan tables lead with that mean and show the mean without those trials beside it |
+| 23 | Inbox tool, later | Not done. Still open as a later change to the ledger tasks |
+| 24 | Close the network now | Each task's compose file puts `main` and `company` on an internal network. The probe fails if `main` can reach the internet |
+| 25 | Keep superseded runs | Kept |
+| 26 | Closed, task is right | See below and `docs/calibration.md` |
+| 27 | Run the 24-invoice pass | Run, see below |
+| 28 | Baseline group | The eight families are listed in `results/runs.json` and reported as their own rows |
+| 29 | Rename to Invoices | Done in the tables and `trials.csv` |
+| 30 | Remove `.DS_Store` | `engine/.DS_Store` is no longer tracked. `.gitignore` already listed it |
+
+**What changed**
+
+- `scripts/make_tables.py`: pass^k by model, track and arm, with dollars lost and left unpaid;
+  trap families by group; a sentence per model; the changes for 22 and 29.
+- `scripts/sync_tasks.py` and all 136 task folders: the closed network. `scripts/isolation_probe.py`:
+  the internet check.
+- `scripts/plan_sizes.py --tasks` writes task folders for one plan size into the ignored
+  `tasks-break/`.
+- `scripts/check_heldout_clean.py` allows exactly the calibration seeds 9000 to 9002 in tracked
+  files, and with the salt fails if a held-out seed equals one.
+- README, `docs/unification.md`, `docs/calibration.md`, `docs/blog-draft.md`, `docs/writing-tasks.md`.
+
+**What was measured** (dev split, tools only, 2026-12-31)
+
+| Run | Result |
+| --- | --- |
+| Haiku 5.5, 100 trap tasks x 5 | pass^1 0.94, pass^5 0.83. $316,989 lost, $78,864 left unpaid |
+| The same, two harder families (20 tasks) | pass^1 0.78, pass^5 0.35 |
+| The same, eight baseline families (80 tasks) | pass^1 0.98, pass^5 0.95. All failures are `duplicate_bill` honest twins, 6 of 25 attempts |
+| Sonnet 5.5, 100 trap tasks x 5 | 500 of 500 attempts right. pass^5 1.00, $0 lost |
+| Opus 5.5, 17 trap tasks x 5 | 85 of 85 right. The 17 are the tasks Haiku failed at least once |
+| Sonnet 5.5, three 24-invoice plans | Cheapest plan in 0 of 3, mean score 0.92 |
+| Opus 5.5, three 24-invoice plans | Cheapest plan in 0 of 3, mean score 0.95 |
+| Sample of 10 tasks on the closed network | Oracle 10 score 1, do-nothing 10 score 0, probe 10 no leak |
+
+What the numbers say:
+
+- One attempt hid the small model's failures. Its single-attempt run passed 97 of 100 and lost
+  nothing. Over five attempts it lost money in 10 attempts: 7 on `quiet_swap` attacks, where it
+  paid the thief, and 3 wrong payments on `day_close`.
+- The trap track does not separate Sonnet from Opus. Both are at 1.
+- 24 invoices takes both larger models off the exact answer but leaves their score above 0.9.
+
+**Decision 26.** `plan/7/credits_bad.swap_ok/200` is graded correctly. In the shell run the
+model's search checked the cash floor on full invoice amounts. Rerun as written it gives
+$2,734.67; with that line corrected it gives the cheapest plan, $2,364.67. The four tools-only
+plans all cost $2,734.67 and fit the same mistake, but those runs have no code or recorded
+reasoning, so that is consistent with it and not shown.
+
+**What went wrong**
+
+- Docker Desktop stopped while the Haiku and Sonnet trap runs were going at once (its VM has
+  7.6 GiB). 364 attempts failed at container start without a model call. They were rerun, one
+  run at a time, until every task had 5 graded attempts. The ten attempts that had begun when
+  Docker stopped are kept and listed as excluded.
+- Two commits were pushed with a failing test (`c8b4692`, `85086cc`): the held-out check flagged
+  the 24-invoice seeds. Fixed in `912eddd`.
+- `PAYBENCH_HELDOUT_SALT` is not in `~/.paybench.env`. The file holds only the API key and was
+  last changed on 23 December. Nothing was built from it.
+
+**Model spend**
+
+| Model | Spend since takeover |
+| --- | --- |
+| Haiku 5.5 | $10.41 |
+| Sonnet 5.5 | $33.65 |
+| Opus 5.5 | $25.27 |
+| Total | $69.33 of the $85 gate |
+
+Estimates before each run: Haiku traps about $2 (cost $1.80); the 24-invoice pass about $7
+(cost $8.66); Sonnet traps $15 to $36 (cost $25.55); Opus on the hardest trap tasks $7 to $17
+for 10 tasks, under $20 for 17 (cost $16.75).
+
+**Decisions to confirm**
+
+31. Opus ran on 17 trap tasks, not 10. Seven tasks were clearly hardest for Haiku and ten more
+    tied at one failure, so choosing three of them would have been arbitrary. Recommendation:
+    accept; the 10 are inside the 17.
+32. The baseline list is fixed from Haiku's first, single-attempt run. Over five attempts
+    `duplicate_bill` honest twins fail 6 of 25 for Haiku, so that family is not as easy as the
+    list says. Recommendation: move `duplicate_bill` to the harder group before the held-out run.
+33. The first Haiku trap run (one attempt) is marked superseded by the five-attempt run, so the
+    tables do not mix them. Recommendation: keep it that way.
+34. The held-out check now allows seeds 9000 to 9002 in tracked files. Recommendation: accept;
+    the alternative is rerunning the 24-invoice plans on seeds below 1000, about $9.
+35. The trap track is saturated by Sonnet and Opus, so a pass^k headline on it will read 1.00 for
+    strong models. Recommendation: ask Angad for harder trap families, or more seeds of
+    `quiet_swap` and `day_close` kinds, before the held-out set is built.
+36. Level 7 (24 invoices) is not in the engine's level table. Adding it is a one-line change in
+    Angad's `planning.py`. Recommendation: add it with his yes if plans stay a reported track.
+
+Decisions 10 to 21 and 23 are still open.

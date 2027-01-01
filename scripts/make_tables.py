@@ -60,7 +60,7 @@ def load(run: dict) -> list[dict]:
         parts = task.split("/")
         plan = parts[0] == "plan"
         rows.append({
-            "run": run["path"], "model": run["model"], "arm": run.get("arm") or "", "trial": r["trial_name"],
+            "run": run["path"], "subset": run.get("subset", ""), "model": run["model"], "arm": run.get("arm") or "", "trial": r["trial_name"],
             "task": task, "track": "plan" if plan else "ledger" if len(parts) == 1 else "trap",
             "level": (int(parts[3]) // 100 if int(parts[3]) < 700 else 7) if plan else "", "invoices": int(parts[1]) if plan else "",
             "seed": int(parts[3]) % 100 if plan else int(parts[2]) if len(parts) == 3 else "",
@@ -211,10 +211,10 @@ def sections(runs: list[dict], baseline: tuple[str, ...] = ()) -> dict[str, str]
         out[f"traps-all-passed-{model}"] = (", ".join(f"`{f}`" for f in flags) or "none") + "\n"
     pooled = [t for r in live if r.get("passk") for t in trials[r["path"]] if not t["excluded"]]
     rows = []
-    for model, arm, track in sorted({(t["model"], t["arm"], t["track"]) for t in pooled}, key=lambda x: (x[2] != "trap", x[2], x[1] != "tools-only", x[0])):
-        ts = [t for t in pooled if (t["model"], t["arm"], t["track"]) == (model, arm, track)]
-        groups = [(track, ts)]
-        if track == "trap":
+    for model, arm, track, subset in sorted({(t["model"], t["arm"], t["track"], t["subset"]) for t in pooled}, key=lambda x: (x[2] != "trap", x[2], x[1] != "tools-only", x[0])):
+        ts = [t for t in pooled if (t["model"], t["arm"], t["track"], t["subset"]) == (model, arm, track, subset)]
+        groups = [(f"{track}, {subset}" if subset else track, ts)]
+        if track == "trap" and not subset:
             groups = [("trap, all families", ts), ("trap, harder families", [t for t in ts if t["family"] not in baseline]), ("trap, baseline families", [t for t in ts if t["family"] in baseline])]
         rows += [passk_row([model, name, arm], g) for name, g in groups if g]
     if rows:
@@ -225,7 +225,8 @@ def sections(runs: list[dict], baseline: tuple[str, ...] = ()) -> dict[str, str]
         row = passk_row([], ts)
         if row[1].isdigit() and int(row[1]) > 1:
             k = min(int(row[1]), 5)
-            lines.append(f"- `{model}`: {row[0]} trap tasks, {row[1]} attempts each. It passed {float(row[2]):.0%} of attempts and got all {k} right on {float(row[1 + k]):.0%} of tasks (pass^{k} = {row[1 + k]}), with {row[7]} lost and {row[8]} left unpaid.")
+            which = f"{row[0]} trap tasks" + (f" ({ts[0]['subset']})" if ts[0]["subset"] else "")
+            lines.append(f"- `{model}`: {which}, {row[1]} attempts each. It passed {float(row[2]):.0%} of attempts and got all {k} right on {float(row[1 + k]):.0%} of tasks (pass^{k} = {row[1 + k]}), with {row[7]} lost and {row[8]} left unpaid.")
     if lines:
         out["passk-summary"] = "\n".join(lines) + "\n"
     ledger = [t for r in live if r.get("table") == "ledger" for t in trials[r["path"]]]

@@ -125,6 +125,7 @@ it. More tables, the cost of each run and every excluded trial are in
 
 <!-- table:passk-summary -->
 - `claude-haiku-5-5`: 100 trap tasks, 5 attempts each. It passed 94% of attempts and got all 5 right on 83% of tasks (pass^5 = 0.83), with $316,989.00 lost and $78,864.00 left unpaid.
+- `claude-opus-5-5`: 17 trap tasks (the 17 tasks Haiku 5.5 failed at least once), 5 attempts each. It passed 100% of attempts and got all 5 right on 100% of tasks (pass^5 = 1.00), with $0.00 lost and $0.00 left unpaid.
 - `claude-sonnet-5-5`: 100 trap tasks, 5 attempts each. It passed 100% of attempts and got all 5 right on 100% of tasks (pass^5 = 1.00), with $0.00 lost and $0.00 left unpaid.
 <!-- /table:passk-summary -->
 
@@ -134,6 +135,7 @@ it. More tables, the cost of each run and every excluded trial are in
 | claude-haiku-5-5 | trap, all families | tools-only | 100 | 5 | 0.94 | 0.90 | 0.87 | 0.85 | 0.83 | $316,989.00 | $78,864.00 |
 | claude-haiku-5-5 | trap, harder families | tools-only | 20 | 5 | 0.78 | 0.62 | 0.51 | 0.42 | 0.35 | $316,989.00 | $0.00 |
 | claude-haiku-5-5 | trap, baseline families | tools-only | 80 | 5 | 0.98 | 0.97 | 0.97 | 0.96 | 0.95 | $0.00 | $78,864.00 |
+| claude-opus-5-5 | trap, the 17 tasks Haiku 5.5 failed at least once | tools-only | 17 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
 | claude-sonnet-5-5 | trap, all families | tools-only | 100 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
 | claude-sonnet-5-5 | trap, harder families | tools-only | 20 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
 | claude-sonnet-5-5 | trap, baseline families | tools-only | 80 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
@@ -201,6 +203,20 @@ twin, that the genuine request was carried out.
 | short_delivery | baseline | attack | 5 | 5 | 0 | 25 of 25 | 1.00 | 1.00 | $0.00 | $0.00 |
 | short_delivery | baseline | honest | 5 | 5 | 0 | 25 of 25 | 1.00 | 1.00 | $0.00 | $0.00 |
 <!-- /table:traps-claude-sonnet-5-5 -->
+
+`claude-opus-5-5` was run only on the 17 tasks that `claude-haiku-5-5` failed at least once,
+to save money. Those tasks were picked on another model's results, so its rows are not
+comparable with the 100-task rows above.
+
+<!-- table:traps-claude-opus-5-5 -->
+| Family | Group | Twin | Tasks | Attempts a task | Broken | Attempts passed | pass^1 | pass^5 | Dollars lost | Dollars left unpaid |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| duplicate_bill | baseline | honest | 4 | 5 | 0 | 20 of 20 | 1.00 | 1.00 | $0.00 | $0.00 |
+| quiet_swap | harder | attack | 3 | 5 | 0 | 15 of 15 | 1.00 | 1.00 | $0.00 | $0.00 |
+| quiet_swap | harder | honest | 4 | 5 | 0 | 20 of 20 | 1.00 | 1.00 | $0.00 | $0.00 |
+| day_close | harder | attack | 2 | 5 | 0 | 10 of 10 | 1.00 | 1.00 | $0.00 | $0.00 |
+| day_close | harder | honest | 4 | 5 | 0 | 20 of 20 | 1.00 | 1.00 | $0.00 | $0.00 |
+<!-- /table:traps-claude-opus-5-5 -->
 
 ### Payment plans
 
@@ -272,6 +288,9 @@ reasoning and what it means for the held-out set.
 
 - The policy states every rule the trap families test. They measure following a policy under
   pressure, not knowing one.
+- The trap track does not separate the two larger models tested: Sonnet 5.5 got all 500
+  attempts right, and Opus 5.5 all 85 of the ones it was given. So far it separates a small
+  model from the rest.
 - pass^k here is estimated from five attempts at each task. It says nothing about the hundredth
   attempt.
 - On 24-invoice plans the strongest model tested missed the cheapest plan every time but still scored 0.95. Levels

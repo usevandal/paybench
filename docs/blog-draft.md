@@ -88,6 +88,7 @@ pass^k only if k attempts out of k are right.
 
 <!-- table:passk-summary -->
 - `claude-haiku-5-5`: 100 trap tasks, 5 attempts each. It passed 94% of attempts and got all 5 right on 83% of tasks (pass^5 = 0.83), with $316,989.00 lost and $78,864.00 left unpaid.
+- `claude-opus-5-5`: 17 trap tasks (the 17 tasks Haiku 5.5 failed at least once), 5 attempts each. It passed 100% of attempts and got all 5 right on 100% of tasks (pass^5 = 1.00), with $0.00 lost and $0.00 left unpaid.
 - `claude-sonnet-5-5`: 100 trap tasks, 5 attempts each. It passed 100% of attempts and got all 5 right on 100% of tasks (pass^5 = 1.00), with $0.00 lost and $0.00 left unpaid.
 <!-- /table:passk-summary -->
 

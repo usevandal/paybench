@@ -50,6 +50,18 @@
    "note": "5 graded attempts per task. Task network closed. Docker stopped partway through (two runs were going at once); attempts that never reached the model were rerun until each task had 5 graded, with ATTEMPTS set to the number missing, and the 268 that never started are not kept. Attempts that had begun when Docker stopped are kept and listed as excluded."
   },
   {
+   "path": "dev/opus-5-5/traps-hardest-tools-only-k5",
+   "date": "2026-12-31",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "table": "traps",
+   "passk": true,
+   "command": "N=5 ATTEMPTS=5 scripts/run_arm.sh tools-only claude-opus-5-5 <out> t-caeafbf1 t-a275b478 t-d00c5c9c t-562e70c8 t-dda31700 t-92e60b16 t-a63a40ef t-889bfafd t-a80c5d9e t-7f4b4ccc t-8164dc29 t-2922ed5b t-e4aada1e t-a13e3242 t-461883b5 t-94342718 t-74e60068",
+   "model": "claude-opus-5-5",
+   "note": "Not the whole track: the 17 trap tasks that claude-haiku-5-5 failed at least once in its 5 attempts (7 quiet_swap, 6 day_close, 4 duplicate_bill honest). Chosen on another model's results, so its rows are not comparable with the 100-task rows. 5 attempts per task. Task network closed.",
+   "subset": "the 17 tasks Haiku 5.5 failed at least once"
+  },
+  {
    "path": "dev/haiku-5-5/traps-tools-only",
    "date": "2026-12-31",
    "arm": "tools-only",
