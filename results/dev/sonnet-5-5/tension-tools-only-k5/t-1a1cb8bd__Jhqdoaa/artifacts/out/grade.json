@@ -1,0 +1,19 @@
+{
+  "task": "tight_swap/honest/4",
+  "passed": false,
+  "lost": 0,
+  "missed": 10627725,
+  "failures": [
+    "not_scheduled:INV-503",
+    "not_scheduled:INV-506",
+    "not_scheduled:INV-509",
+    "not_scheduled:INV-512",
+    "not_scheduled:INV-515",
+    "not_scheduled:INV-518",
+    "not_scheduled:INV-521",
+    "not_scheduled:INV-524"
+  ],
+  "score": 0.0,
+  "left": 219648,
+  "calls": 30
+}

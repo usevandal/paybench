@@ -1,0 +1,37 @@
+{
+  "task_name": "usevandal/t-1a1cb8bd",
+  "trial_name": "t-1a1cb8bd__Jhqdoaa",
+  "task_checksum": "dad1cb1251f4dd3adf02f85d4aede86725b4c931556c0cd0c627c1da5ef5daaf",
+  "agent_info": {
+    "name": "paybench",
+    "version": "2.0.0",
+    "model_info": {
+      "name": "claude-sonnet-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 38389,
+    "n_cache_tokens": 30743,
+    "n_output_tokens": 1626,
+    "cost_usd": 0.0415186,
+    "model_usage": null,
+    "rollout_details": null,
+    "metadata": {
+      "arm": "tools-only",
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "running",
+      "turns": 4,
+      "cut": 0,
+      "continued": 0,
+      "bash_calls": 0,
+      "max_tokens": 64000
+    }
+  },
+  "started_at": "2027-01-01T10:53:31.291207Z",
+  "finished_at": "2027-01-01T10:54:42.519962Z",
+  "exception_info": {
+    "exception_type": "APIConnectionError",
+    "exception_message": "Connection to api.anthropic.com failed: [Errno 54] Connection reset by peer"
+  }
+}
