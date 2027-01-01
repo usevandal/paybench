@@ -97,34 +97,34 @@ The `cash_forecast` tool shows the discounted amounts, so the information was th
 ### By level, three models
 
 <!-- table:plans-tools-only-claude-haiku-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 5 | 5 | 0 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 2 | 7 | 5 | 0 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 |
-| 3 | 9 | 5 | 0 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 |
-| 4 | 11 | 5 | 3 | 0 | 0 of 5 | 0.00 | 0.00 to 0.00 | 0.00 |
-| 5 | 13 | 5 | 2 | 0 | 0 of 5 | 0.27 | 0.00 to 0.66 | 0.44 |
-| 6 | 18 | 5 | 2 | 0 | 0 of 5 | 0.33 | 0.00 to 0.72 | 0.55 |
-| All |  | 30 | 7 | 0 | 10 of 30 | 0.57 | 0.41 to 0.73 | 0.74 |
+| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 5 | 5 | 0 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 | 5 of 5 | 0 |
+| 2 | 7 | 5 | 0 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 | 5 of 5 | 0 |
+| 3 | 9 | 5 | 0 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 | 5 of 5 | 0 |
+| 4 | 11 | 5 | 3 | 0 | 0 of 5 | 0.00 | 0.00 to 0.00 | 0.00 | 1 of 5 | 1 |
+| 5 | 13 | 5 | 2 | 0 | 0 of 5 | 0.27 | 0.00 to 0.66 | 0.44 | 2 of 5 | 0 |
+| 6 | 18 | 5 | 2 | 0 | 0 of 5 | 0.33 | 0.00 to 0.72 | 0.55 | 2 of 5 | 0 |
+| All |  | 30 | 7 | 0 | 10 of 30 | 0.57 | 0.41 to 0.73 | 0.74 | 20 of 30 | 1 |
 <!-- /table:plans-tools-only-claude-haiku-5-5 -->
 
 <!-- table:plans-tools-only-claude-sonnet-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 |
-| 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 |
-| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 7 | 24 | 5 | 1 | 0 | 2 of 5 | 0.74 | 0.35 to 0.99 | 0.93 |
-| All |  | 11 | 1 | 0 | 6 of 11 | 0.84 | 0.65 to 0.97 | 0.93 |
+| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 | 2 of 2 | 0 |
+| 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 | 2 of 2 | 0 |
+| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 7 | 24 | 5 | 1 | 0 | 2 of 5 | 0.74 | 0.35 to 0.99 | 0.93 | 4 of 5 | 0 |
+| All |  | 11 | 1 | 0 | 6 of 11 | 0.84 | 0.65 to 0.97 | 0.93 | 10 of 11 | 0 |
 <!-- /table:plans-tools-only-claude-sonnet-5-5 -->
 
 <!-- table:plans-tools-only-claude-opus-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 7 | 24 | 5 | 0 | 0 | 1 of 5 | 0.59 | 0.19 to 0.99 | 0.59 |
-| All |  | 9 | 0 | 0 | 5 of 9 | 0.77 | 0.44 to 1.00 | 0.77 |
+| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 7 | 24 | 5 | 0 | 0 | 1 of 5 | 0.59 | 0.19 to 0.99 | 0.59 | 3 of 5 | 2 |
+| All |  | 9 | 0 | 0 | 5 of 9 | 0.77 | 0.44 to 1.00 | 0.77 | 7 of 9 | 2 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
 - Haiku 5.5 is near 1 up to 9 invoices and well below it from 11. From 11 invoices it also runs

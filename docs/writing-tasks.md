@@ -63,6 +63,13 @@ Tools only is the headline because with a shell a model can write the exact sear
 cheapest plan, and the task becomes a coding test. Each trial records its arm, turns, cut-off
 turns and how many were continued; they are in `results/trials.csv`.
 
+The tools-only arm cuts the last paragraph off the instruction, the one that explains the
+`vandal-bench` shell client. It finds that paragraph by its first sentence and refuses to run if
+the sentence is missing or if anything about the client is left after the cut, so changing the
+wording in `engine/vandal/bench/env_session.py` without changing `SHELL_PARAGRAPH` in the agent
+fails a test and fails the run. The six ledger tasks are written around the shell client and
+run in the shell arm only.
+
 ## Held-out tasks
 
 The dev split (seeds 0 to 4) is in the repo. The held-out split is written by
@@ -138,7 +145,10 @@ release, or say here why one stays.
 - **The open network in `main` (closed).** `main` could reach the internet, so in the shell arm
   an agent could fetch this repo, and for a dev task look its folder up in `tasks/INDEX.md`.
   Each task's compose file now puts `main` and `company` on an internal network with no route
-  out, and the isolation probe fails if `main` can open a connection to the internet. The cost:
+  out, and the isolation probe fails if `main` can open a connection to the internet. A task's
+  `task.toml` sets no `network_mode`: Harbor's "no-network" and "allowlist" modes would say the
+  same thing, but Harbor refuses them on a Docker host whose kernel lacks nftables fib support,
+  which includes Docker Desktop, so the compose file is the one place the network is closed. The cost:
   an agent that Harbor installs inside `main` at the start of a run, like Claude Code, can no
   longer download itself. paybench's own agent runs outside `main` and is not affected. Shell
   runs made before this change (all of the ones in `results/` so far) had the open network.

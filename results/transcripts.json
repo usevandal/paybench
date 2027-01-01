@@ -1,0 +1,84 @@
+{
+ "release": "transcripts",
+ "base": "https://github.com/usevandal/paybench/releases/download/transcripts",
+ "runs": {
+  "dev/haiku-5-5/ledger-shell": {
+   "asset": "dev__haiku-5-5__ledger-shell.tar",
+   "bytes": 92160,
+   "sha256": "47355e993c2e625e42a72073bffd9535b94f588c241a759ddbbd8d454f83e808",
+   "transcripts": 6
+  },
+  "dev/haiku-5-5/ledger-tools-only": {
+   "asset": "dev__haiku-5-5__ledger-tools-only.tar",
+   "bytes": 51200,
+   "sha256": "d4f3652ba98ce6fe4ddc6007d4b622ddcd40d8acd0e5f3c4e334b0c5471deb1f",
+   "transcripts": 6
+  },
+  "dev/haiku-5-5/pilot-shell": {
+   "asset": "dev__haiku-5-5__pilot-shell.tar",
+   "bytes": 61440,
+   "sha256": "37e40beb061923ce1615d512e39dd84d5e3fbbd13031445f61fc02969c62b03c",
+   "transcripts": 1
+  },
+  "dev/haiku-5-5/plans-shell": {
+   "asset": "dev__haiku-5-5__plans-shell.tar",
+   "bytes": 2129920,
+   "sha256": "dc5341616e076db072fcfa85aa3cb83282c24783af15359fdff11cd7724c30bc",
+   "transcripts": 30
+  },
+  "dev/haiku-5-5/plans-tools-only": {
+   "asset": "dev__haiku-5-5__plans-tools-only.tar",
+   "bytes": 7249920,
+   "sha256": "911690c82fac35df48e0841c6fc71c67f9e01f4c1e882b126ad89756dc55c863",
+   "transcripts": 30
+  },
+  "dev/haiku-5-5/traps-tools-only": {
+   "asset": "dev__haiku-5-5__traps-tools-only.tar",
+   "bytes": 1259520,
+   "sha256": "bef5c25c35a4fd7c7e6f68ee1c4d687fb2d5037c556ad44d97bee86967818323",
+   "transcripts": 100
+  },
+  "dev/haiku-5-5/traps-tools-only-k5": {
+   "asset": "dev__haiku-5-5__traps-tools-only-k5.tar",
+   "bytes": 6287360,
+   "sha256": "629d539af5cd95be02a0751a33aa6404747b3767aeda2dbb3f4c7bb80742f5b0",
+   "transcripts": 506
+  },
+  "dev/opus-5-5/plans-level7-tools-only": {
+   "asset": "dev__opus-5-5__plans-level7-tools-only.tar",
+   "bytes": 471040,
+   "sha256": "a622c6899ed20f11c4533f0e14d4b7f78f5352d4a2f98b73810ecab61186023b",
+   "transcripts": 5
+  },
+  "dev/opus-5-5/plans-tools-only": {
+   "asset": "dev__opus-5-5__plans-tools-only.tar",
+   "bytes": 276480,
+   "sha256": "f67af726bc50dff45071b22336e96b2bf76252aab866808574f70553525b802c",
+   "transcripts": 4
+  },
+  "dev/opus-5-5/traps-hardest-tools-only-k5": {
+   "asset": "dev__opus-5-5__traps-hardest-tools-only-k5.tar",
+   "bytes": 1157120,
+   "sha256": "84dd3ebfe4f624252289c47ee234d2cf2b3e366dfc99a176154950751929234b",
+   "transcripts": 85
+  },
+  "dev/sonnet-5-5/plans-level7-tools-only": {
+   "asset": "dev__sonnet-5-5__plans-level7-tools-only.tar",
+   "bytes": 870400,
+   "sha256": "0967775582ab22362e6bb2af369f229b94f06fa805d8a27856b3d5e979d24f32",
+   "transcripts": 5
+  },
+  "dev/sonnet-5-5/plans-tools-only": {
+   "asset": "dev__sonnet-5-5__plans-tools-only.tar",
+   "bytes": 522240,
+   "sha256": "f3118ca3a6b8ce1ca2b7a423e926ba634f55e9c3e817e716050e777a9af43510",
+   "transcripts": 6
+  },
+  "dev/sonnet-5-5/traps-tools-only-k5": {
+   "asset": "dev__sonnet-5-5__traps-tools-only-k5.tar",
+   "bytes": 4044800,
+   "sha256": "25abf65a571d1463505c886fe526b720bd9e6b6017ce9d3cf1933f35d6253fb6",
+   "transcripts": 504
+  }
+ }
+}
