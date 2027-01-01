@@ -612,3 +612,83 @@ once.
     `vandal/twin` or `vandal/contracts` (5 old errors), and the README says held-out results are
     "planned for January 2027", which is a public date. Recommendation: widen the lint after
     fixing the five; keep or drop the date as you intend.
+
+## 2027-01-01: Level 7 five times (decision 38)
+
+Sonnet 5.5, then Opus 5.5, tools only, five attempts at each of the five public level 7 plans.
+One model at a time. Opus ran three at once, Sonnet five.
+
+**What was measured** (dev split)
+
+| Model | Mean score | Valid plans | Valid, pass^5 | Cheapest plans | Cheapest, pass^5 | Reported done with an invoice unscheduled | Timed out | Cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sonnet 5.5 | 0.67 | 18 of 25 | 0.40 | 6 of 25 | 0.00 | 0 | 7 | $25.58 |
+| Opus 5.5 | 0.85 | 22 of 25 | 0.40 | 7 of 25 | 0.00 | 2 | 1 | $43.67 |
+
+What the numbers say: neither model is reliable at 24 invoices. Sonnet's invalid plans are all
+timeouts, five of them on the plan with seed 700, which it had solved in 861 seconds on its one
+earlier attempt; that row depends on the time limit and on how fast the model's output came that
+hour. Opus almost never runs out of time, and instead twice more reported a finished plan with
+an invoice missing (4 of its 30 attempts at this level in all). `docs/calibration.md` has the
+table and the reading.
+
+The one-attempt runs of the same plans stay in the per-level table and no longer feed pass^k, so
+each task has exactly five attempts there.
+
+Estimates before the runs: Sonnet about $31 ($25 to $43), Opus about $39 ($33 to $51).
+
+**What went wrong**
+
+- The spend guard in my run script allowed $2.60 for an attempt still in flight, from the dearest
+  attempt seen before. One Opus attempt cost $3.40. Nothing crossed the gate, and I added a
+  tighter stop by hand for the rest of the run, which never fired. The allowance should have had
+  more margin.
+
+**Decisions to confirm**
+
+48. Sonnet's level 7 result is dominated by the 900-second limit. Options for a held-out level 7:
+    keep 900 seconds and report timeouts beside the score, as now; or raise the limit for level 7
+    only. Recommendation: keep one limit for every level and keep reporting "timeouts left
+    out" beside it; a second limit is one more thing to explain.
+49. "Reported done with an invoice unscheduled" is judged from the grade and the stop reason
+    (the agent ended its own run, did not time out, and the grader found `not_scheduled`). It
+    does not read the agent's last message. Recommendation: accept; it is mechanical and cannot
+    be argued with.
+
+## 2027-01-01: Haiku on the tension families, and where the spend stands (branch `tension-families`)
+
+Decision 40: Haiku 5.5 on the 30 tension tasks, five attempts each, tools only. Decision 41:
+`sync_tasks.py --heldout` takes the ten trap families unless `--families` names a tension
+family; a test holds it. Decision 39: Opus is not run on the tension tasks.
+
+**What was measured** (dev split)
+
+| Run | Result |
+| --- | --- |
+| Haiku 5.5, 30 tension tasks x 5 attempts | 149 of 150 attempts passed; $0 lost; it held the invoice in all 75 attacks. The one failure is a late payment in an honest `tight_swap`. Cheapest allowed plan in 127 of 150 (27 of 50 in `tight_swap`). $2.09 |
+| Oracle and probe on three regenerated tension tasks | 3 score 1, 3 no leak |
+
+What the numbers say: the tension families separate no model tested. With Sonnet's 150 of 150,
+299 of 300 attempts passed, and the failure was not about the check. What differs between the
+models is how cheap a plan they find in `tight_swap`, which the plan track already measures.
+`docs/tension.md` has both tables and a fifth guess at why: in the trap families Haiku fails,
+nothing in the inbox points at the trap, and here a message does.
+
+Estimate before the run: about $1 ($0.50 to $2). It cost $2.09, just over the range.
+
+**Model spend**
+
+| Model | Spend since takeover |
+| --- | --- |
+| Haiku 5.5 | $12.50 |
+| Sonnet 5.5 | $81.96 |
+| Opus 5.5 | $76.76 |
+| Total | $171.22 of the $185 gate |
+
+**Decisions to confirm**
+
+50. The tension prototype has done its job as an experiment and shown that this design does not
+    bite. Recommendation: keep PR #4 as a draft and out of `main` until Angad has answered the
+    questions in `docs/tension.md`; do not spend more on this version.
+
+Decisions 10 to 21, 23 and 43 to 49 are still open.

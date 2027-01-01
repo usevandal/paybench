@@ -63,6 +63,10 @@ def pack(out: Path, results: Path = RESULTS) -> list[str]:
     out.mkdir(parents=True, exist_ok=True)
     changed = []
     runs = sorted({p.parent.parent.relative_to(results).as_posix() for p in results.glob(f"**/{NAME}")})
+    if (results / "runs.json").exists():
+        # only runs this checkout lists: files left on disk from another branch are not its to pack
+        known = {r["path"] for r in json.loads((results / "runs.json").read_text())["runs"]}
+        runs = [run for run in runs if run in known]
     for run in runs:
         data = archive(run, results)
         entry = {"asset": asset(run), "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "transcripts": len(local(run, results))}

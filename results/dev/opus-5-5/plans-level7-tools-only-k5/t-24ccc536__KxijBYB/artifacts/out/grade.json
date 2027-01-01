@@ -1,0 +1,12 @@
+{
+  "task": "plan/24/tiers_bad.credits_ok.overpaid_ok.split_bad.swap_bad/702",
+  "passed": false,
+  "lost": 0,
+  "missed": 2254050,
+  "failures": [
+    "not_scheduled:INV-557"
+  ],
+  "score": 0.0,
+  "left": 0,
+  "calls": 113
+}

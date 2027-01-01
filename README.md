@@ -154,8 +154,8 @@ it. More tables, the cost of each run and every excluded trial are in
 | claude-sonnet-5-5 | trap, baseline families | tools-only | 70 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
 | claude-haiku-5-5 | ledger | shell | 6 | 1 | 0.83 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
 | claude-haiku-5-5 | plan | tools-only | 30 | 1 | 0.33 | n/a | n/a | n/a | n/a | $1,800.00 | $1,868,882.31 |
-| claude-opus-5-5 | plan | tools-only | 9 | 1 | 0.56 | n/a | n/a | n/a | n/a | $0.00 | $11,238.75 |
-| claude-sonnet-5-5 | plan | tools-only | 11 | 1 | 0.55 | n/a | n/a | n/a | n/a | $0.00 | $387,044.93 |
+| claude-opus-5-5 | plan | tools-only | 9 | 1 to 5 | 0.60 | 0.08 | 0.02 | 0.00 | 0.00 | $0.00 | $383,669.91 |
+| claude-sonnet-5-5 | plan | tools-only | 11 | 1 to 5 | 0.47 | 0.08 | 0.02 | 0.00 | 0.00 | $0.00 | $3,151,870.44 |
 | claude-haiku-5-5 | plan | shell | 30 | 1 | 0.63 | n/a | n/a | n/a | n/a | $2,446.61 | $0.00 |
 | claude-haiku-5-5 | tension | tools-only | 30 | 5 | 0.99 | 0.99 | 0.98 | 0.97 | 0.97 | $0.00 | $0.00 |
 | claude-sonnet-5-5 | tension | tools-only | 30 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
@@ -273,8 +273,8 @@ reasoning and what it means for the held-out set.
 | 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 | 2 of 2 | 0 |
 | 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 | 2 of 2 | 0 |
 | 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
-| 7 | 24 | 5 | 1 | 0 | 2 of 5 | 0.74 | 0.35 to 0.99 | 0.93 | 4 of 5 | 0 |
-| All |  | 11 | 1 | 0 | 6 of 11 | 0.84 | 0.65 to 0.97 | 0.93 | 10 of 11 | 0 |
+| 7 | 24 | 30 | 8 | 0 | 8 of 30 | 0.68 | 0.53 to 0.82 | 0.93 | 22 of 30 | 0 |
+| All |  | 36 | 8 | 0 | 12 of 36 | 0.72 | 0.58 to 0.85 | 0.93 | 28 of 36 | 0 |
 <!-- /table:plans-tools-only-claude-sonnet-5-5 -->
 
 <!-- table:plans-tools-only-claude-opus-5-5 -->
@@ -282,8 +282,8 @@ reasoning and what it means for the held-out set.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
 | 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
-| 7 | 24 | 5 | 0 | 0 | 1 of 5 | 0.59 | 0.19 to 0.99 | 0.59 | 3 of 5 | 2 |
-| All |  | 9 | 0 | 0 | 5 of 9 | 0.77 | 0.44 to 1.00 | 0.77 | 7 of 9 | 2 |
+| 7 | 24 | 30 | 1 | 0 | 8 of 30 | 0.81 | 0.67 to 0.93 | 0.84 | 25 of 30 | 4 |
+| All |  | 34 | 1 | 0 | 12 of 34 | 0.83 | 0.71 to 0.94 | 0.86 | 29 of 34 | 4 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
 ### Ledger tasks, shell arm
@@ -308,14 +308,15 @@ reasoning and what it means for the held-out set.
   model from the rest.
 - pass^k here is estimated from five attempts at each task. It says nothing about the hundredth
   attempt.
-- Level 7 (24 invoices) is in the dev split, one attempt per task. Sonnet 5.5 found the cheapest
-  plan on 2 of its 5 tasks and ran out of time on one. Opus 5.5 found it on 1 of 5, and on two
-  left one invoice out of the plan, which scores 0. An earlier pass on three 24-invoice plans
-  used seeds outside the public range; its raw files were removed and it is listed in
-  `results/tables.md` with its cost. Held-out levels are proposed in the calibration doc and not
-  fixed.
-- Plan results are one attempt per task, five seeds per cell for the small model and two for
-  the others. The intervals are wide.
+- Level 7 (24 invoices) is in the dev split. Given each of its five plans five times, Sonnet
+  5.5 left a valid plan in 18 of 25 attempts and the cheapest in 6; all 7 invalid ones ran out
+  of time, five of them on one plan. Opus 5.5 left a valid plan in 22 of 25 and the cheapest in
+  7; twice it reported the plan done with an invoice never scheduled. Each model was valid on
+  all five attempts for 2 of the 5 plans. An earlier pass on three 24-invoice plans used seeds
+  outside the public range; its raw files were removed and it is listed in `results/tables.md`
+  with its cost. Held-out levels are proposed in the calibration doc and not fixed.
+- Below level 7, plan results are one attempt per task, five seeds per cell for the small model
+  and two for the others. The intervals are wide.
 - A trial that hits the 900-second limit is graded on what was done by then, which for a plan is
   a score of 0. The mean that leaves those trials out is shown beside.
 - Shell runs so far were made before the task network was closed.
