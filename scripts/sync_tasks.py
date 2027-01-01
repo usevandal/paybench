@@ -194,6 +194,12 @@ COMPOSE = """services:
       interval: 2s
       timeout: 5s
       retries: 30
+
+# The task's network has no route out: `main` and `company` reach each other and nothing else,
+# so an agent with a shell cannot fetch the task definitions or anything else from the internet.
+networks:
+  default:
+    internal: true
 """
 
 TESTS_DOCKERFILE = f"""FROM {PYTHON_IMAGE}

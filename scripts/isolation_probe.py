@@ -76,6 +76,11 @@ class ProbeAgent(BaseAgent):
         _, out = await ex(FIND, user="root")
         if out.strip():
             leaks.append(f"engine or token files in main: {out.split()}")
+        out_there = "python3 -c \"import socket; socket.create_connection(('%s', 443), timeout=4)\""
+        for host in ("1.1.1.1", "github.com"):
+            rc, _ = await ex(out_there % host)
+            if rc == 0:
+                leaks.append(f"main can reach the internet ({host})")
         rc, _ = await ex("ls /var/run/docker.sock /run/vandal", user="root")
         if rc == 0:
             leaks.append("main has the Docker socket or /run/vandal")

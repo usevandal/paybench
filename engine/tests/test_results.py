@@ -94,3 +94,15 @@ def test_shell_use_labels():
     # keeping the best per state in a table
     table = "python3 - <<'PY'\nbest = {0: 0}\nfor d in days:\n    for s, c in list(best.items()):\n        if s | d not in best or c + 1 < best[s | d]:\n            best[s | d] = c + 1\nPY"
     assert use.classify([table])["label"] == "search"
+
+
+def test_pass_k_counts_a_task_only_when_all_k_attempts_are_right():
+    tables = load("make_tables")
+    tasks = [[1, 1, 1, 1, 1], [1, 1, 1, 1, 0], [0, 0, 0, 0, 0], [1, 0]]
+    assert tables.pass_k(tasks, 1) == "0.57"  # (1 + 0.8 + 0 + 0.5) / 4
+    assert tables.pass_k(tasks, 2) == "0.40"  # (1 + 6/10 + 0 + 0) / 4
+    assert tables.pass_k(tasks, 5) == "0.33"  # only the three tasks with five attempts count
+    assert tables.pass_k([[1, 0]], 3) == "n/a"
+    trial = {"task": "a/attack/0", "passed": 1, "excluded": "", "lost_usd": 2.5, "unpaid_usd": ""}
+    broken = {**trial, "passed": "", "excluded": "APIError", "lost_usd": ""}
+    assert tables.passk_row(["m"], [trial, trial, broken]) == ["m", 1, "2", "1.00", "1.00", "n/a", "n/a", "n/a", "$5.00", "$0.00"]

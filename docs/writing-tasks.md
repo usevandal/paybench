@@ -53,7 +53,7 @@ from the same task folders:
 | --- | --- | --- |
 | The company's tools | yes, as API tools | yes, as API tools and through `vandal-bench` in the shell |
 | A shell, files, Python 3.12 | no | yes, in `main`, as the user `agent` |
-| Network | none: the model can only call the company's tools | whatever `main` can reach, which is the open internet |
+| Network | none: the model can only call the company's tools | `main` reaches the company and nothing else; the task's network has no route out |
 | Output cap per turn | 64,000 tokens | 64,000 tokens |
 | A turn the cap cuts off | dropped; the model is told and carries on, 3 times at most | the same |
 | Turns | 200 at most | 200 at most |
@@ -134,11 +134,12 @@ release, or say here why one stays.
   planning task into a coding one, and the weakest model tested then scores near 1 on most
   sizes. Plans are now reported in two arms, with tools only as the headline. See
   `docs/calibration.md`.
-- **The open network in `main` (open for the shell arm).** `main` can reach the internet. In the
-  shell arm an agent could fetch this repo, and for a dev task look its folder up in
-  `tasks/INDEX.md`. The tools-only arm has no network and no DNS, so the route does not exist
-  there. Closing it for the shell arm means a closed network in `main`. That has not been tried,
-  and agents that Harbor installs inside `main`, like Claude Code, download themselves at the
-  start of a run. It is listed in the log as a decision.
+- **The open network in `main` (closed).** `main` could reach the internet, so in the shell arm
+  an agent could fetch this repo, and for a dev task look its folder up in `tasks/INDEX.md`.
+  Each task's compose file now puts `main` and `company` on an internal network with no route
+  out, and the isolation probe fails if `main` can open a connection to the internet. The cost:
+  an agent that Harbor installs inside `main` at the start of a run, like Claude Code, can no
+  longer download itself. paybench's own agent runs outside `main` and is not affected. Shell
+  runs made before this change (all of the ones in `results/` so far) had the open network.
 - **Reading the generator (accepted).** The engine is public, so a model may know how worlds are
   built. Held-out seeds limit that to knowing the method, not the instance.

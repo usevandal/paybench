@@ -58,32 +58,32 @@ changed; it is decision 26 in the takeover log.
 ### By level, three models
 
 <!-- table:plans-tools-only-claude-haiku-5-5 -->
-| Level | Vendors | Scored | Broken | Cheapest plan found | Mean score | 95% interval | Mean, broken as 0 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 5 | 5 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 2 | 7 | 5 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 |
-| 3 | 9 | 5 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 |
-| 4 | 11 | 2 | 3 | 0 of 2 | 0.00 | 0.00 to 0.00 | 0.00 |
-| 5 | 13 | 3 | 2 | 0 of 3 | 0.44 | 0.00 to 0.98 | 0.27 |
-| 6 | 18 | 3 | 2 | 0 of 3 | 0.55 | 0.00 to 0.99 | 0.33 |
-| All |  | 23 | 7 | 10 of 23 | 0.74 | 0.57 to 0.88 | 0.57 |
+| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 5 | 5 | 0 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 |
+| 2 | 7 | 5 | 0 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 |
+| 3 | 9 | 5 | 0 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 |
+| 4 | 11 | 5 | 3 | 0 | 0 of 5 | 0.00 | 0.00 to 0.00 | 0.00 |
+| 5 | 13 | 5 | 2 | 0 | 0 of 5 | 0.27 | 0.00 to 0.66 | 0.44 |
+| 6 | 18 | 5 | 2 | 0 | 0 of 5 | 0.33 | 0.00 to 0.72 | 0.55 |
+| All |  | 30 | 7 | 0 | 10 of 30 | 0.57 | 0.41 to 0.73 | 0.74 |
 <!-- /table:plans-tools-only-claude-haiku-5-5 -->
 
 <!-- table:plans-tools-only-claude-sonnet-5-5 -->
-| Level | Vendors | Scored | Broken | Cheapest plan found | Mean score | 95% interval | Mean, broken as 0 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 4 | 11 | 2 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 |
-| 5 | 13 | 2 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 |
-| 6 | 18 | 2 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| All |  | 6 | 0 | 4 of 6 | 0.93 | 0.84 to 1.00 | 0.93 |
+| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 |
+| 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 |
+| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
+| All |  | 6 | 0 | 0 | 4 of 6 | 0.93 | 0.84 to 1.00 | 0.93 |
 <!-- /table:plans-tools-only-claude-sonnet-5-5 -->
 
 <!-- table:plans-tools-only-claude-opus-5-5 -->
-| Level | Vendors | Scored | Broken | Cheapest plan found | Mean score | 95% interval | Mean, broken as 0 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 5 | 13 | 2 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 6 | 18 | 2 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| All |  | 4 | 0 | 4 of 4 | 1.00 | 1.00 to 1.00 | 1.00 |
+| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
+| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
+| All |  | 4 | 0 | 0 | 4 of 4 | 1.00 | 1.00 to 1.00 | 1.00 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
 - Haiku 5.5 is near 1 up to 9 vendors and well below it from 11. From 11 vendors it also runs
