@@ -7,3 +7,6 @@ __pycache__/
 tasks-heldout/
 .DS_Store
 tasks-break/
+# Raw transcripts are kept as release files, not in git: scripts/transcripts.py
+results/**/transcript.jsonl.gz
+dist/

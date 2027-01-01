@@ -175,7 +175,8 @@ These are guesses for Angad, not measured:
    what makes the safe action cost something in a plan. Is two weeks the right delay?
 6. **The 5% rule-of-thumb margin** for `tight_swap`, against your 15%.
 7. **Where these belong.** They sit in `env_ids` after the trap families, as their own track
-   (`tension`). They are not in any held-out set.
+   (`tension`). They are not in any held-out set: `sync_tasks.py --heldout` leaves them out
+   unless `--families` names one.
 
 ## What it took in the shared code
 

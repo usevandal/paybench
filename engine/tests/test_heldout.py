@@ -69,6 +69,16 @@ def test_heldout_folders_are_written_and_run_like_dev_ones(tmp_path):
     assert "${CONTEXT_DIR}/../../../engine" in compose  # same shared engine as tasks/
 
 
+def test_the_tension_prototype_is_held_out_only_when_named():
+    sync = load("sync_tasks")
+    from vandal.env.tension import FAMILIES as TENSION
+
+    default = sync.heldout_entries(THROWAWAY, 1, levels=[1])
+    assert len(default) == 1 + 10 * 2 and not [t for t in default if t.track == "tension"]
+    named = sync.heldout_entries(THROWAWAY, 1, levels=[1], families=[next(iter(TENSION))])
+    assert [t.track for t in named] == ["payment-plan", "tension", "tension"]
+
+
 def repo(tmp_path: Path) -> Path:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     (tmp_path / ".gitignore").write_text("tasks-heldout/\n.env\n")

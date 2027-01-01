@@ -3,6 +3,12 @@
     python scripts/make_tables.py           write results/tables.md and results/trials.csv
     python scripts/make_tables.py --check   exit 1 if they, or the tables copied into README.md,
                                             differ from what the raw files give (CI runs this)
+    python scripts/make_tables.py --fetch   first download the raw transcripts, which are kept
+                                            outside git (`scripts/transcripts.py`)
+
+Transcripts feed one thing here: what each shell-arm trial used its shell for. Those labels are
+kept in `results/shell_use.csv`, in git. Where a trial's transcript is on disk its label is
+worked out afresh, and `--check` fails if the file disagrees; where it is not, the file is used.
 
 `results/runs.json` lists every run: where its trials are, the model, arm, date, the command
 that made it, and which table it feeds. A run with `"superseded"` set feeds no table; it is
@@ -19,9 +25,18 @@ pass^k is the chance that k attempts at the same task are all right. For a task 
 attempts of which c passed it is C(c, k) / C(n, k), averaged over tasks with at least k
 attempts. pass^1 is the plain pass rate. Runs marked `"passk": true` in runs.json feed it.
 
-A trap family is in the harder group if any model has failed any graded attempt at it on the dev
-split, in any run listed in runs.json, superseded runs included. Every other family is in the
-baseline group. The groups are worked out from the trials each time the tables are built.
+The trap families are split into a harder and a baseline group by a written rule: a family is
+harder if any model has failed any graded attempt at it on the dev split, in any run listed in
+runs.json, superseded runs included. The groups the tables use are frozen in
+`results/trap_groups.json`, so a later run cannot move a family and change a headline number.
+The rule is still worked out each time, and the `trap-groups` table says where it now differs
+from the frozen groups. Changing the file is a decision, made before a held-out run and never
+after one.
+
+A plan is valid if every invoice is scheduled or correctly held and no rule is broken, whether
+or not it is the cheapest: its only allowed failure is `not_cheapest`. A plan attempt is
+labelled `reported_done_unscheduled` if the agent ended its own run (it did not time out) while
+an invoice was left unscheduled.
 
 A run with `"removed"` set has no raw files here any more; the entry gives the reason, the
 commit that still holds them, and its trial count and cost, which still count.
@@ -43,6 +58,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import shell_use
+import transcripts
 
 RESULTS = ROOT / "results"
 MARK = re.compile(r"<!-- table:([\w-]+) -->\n(.*?)<!-- /table:\1 -->", re.DOTALL)
@@ -79,11 +95,16 @@ def load(run: dict) -> list[dict]:
             "family": "" if plan or len(parts) != 3 else parts[0], "twin": "" if plan or len(parts) != 3 else parts[1],
             "score": "" if error else g["score"], "passed": "" if error else int(g["passed"]),
             "lost_usd": "" if error or "lost" not in g else g["lost"] / 100, "unpaid_usd": "" if error or "missed" not in g else g["missed"] / 100,
-            "over_usd": "" if error or "left" not in g else g["left"] / 100, "failures": "" if error else " ".join(sorted({f.split(":")[0] for f in g.get("failures", [])})),
+            "over_usd": "" if error or "left" not in g else g["left"] / 100,
             "calls": g.get("calls", ""), "cost_usd": round(agent.get("cost_usd") or 0.0, 6),
             "turns": meta.get("turns", ""), "cut_off_turns": meta.get("cut", ""), "continued": meta.get("continued", ""),
             "stop": meta.get("stop_reason", ""), "timed_out": int(late), "excluded": error or "", "dir": result.parent,
+            "failures": "" if error else ";".join(g.get("failures") or []),
         })  # fmt: skip
+        row = rows[-1]
+        kinds = {f.split(":")[0] for f in row["failures"].split(";") if f}
+        row["valid"] = "" if error or not plan else int(kinds <= {"not_cheapest"})
+        row["label"] = "reported_done_unscheduled" if plan and not error and not late and row["stop"] == "end_turn" and "not_scheduled" in kinds else ""
     return rows
 
 
@@ -125,16 +146,16 @@ def plan_rows(trials: list[dict], label) -> list[list]:
         scored = [t for t in ts if not t["excluded"]]
         late = sum(t["timed_out"] for t in scored)
         if not scored:
-            out.append([*name, 0, 0, len(ts), "n/a", "n/a", "n/a", "n/a"])
+            out.append([*name, 0, 0, len(ts), "n/a", "n/a", "n/a", "n/a", "n/a", "n/a"])
             continue
         scores = [t["score"] for t in scored]
         done = [t["score"] for t in scored if not t["timed_out"]]
         k = sum(t["passed"] for t in scored)
-        out.append([*name, len(scored), late, len(ts) - len(scored), f"{k} of {len(scored)}", f"{mean(scores):.2f}", boot(scores), f"{mean(done):.2f}" if done else "n/a"])
+        out.append([*name, len(scored), late, len(ts) - len(scored), f"{k} of {len(scored)}", f"{mean(scores):.2f}", boot(scores), f"{mean(done):.2f}" if done else "n/a", f"{sum(t['valid'] for t in scored)} of {len(scored)}", sum(t["label"] == "reported_done_unscheduled" for t in scored)])  # fmt: skip
     return out
 
 
-PLAN_HEAD = ["Trials", "Timed out", "Broken", "Cheapest plan found", "Mean score", "95% interval", "Mean, timeouts left out"]
+PLAN_HEAD = ["Trials", "Timed out", "Broken", "Cheapest plan found", "Mean score", "95% interval", "Mean, timeouts left out", "Valid plans", "Reported done with an invoice unscheduled"]
 
 
 def pass_k(tasks: list[list[int]], k: int) -> str:
@@ -165,13 +186,50 @@ def harder_families(trials: list[dict]) -> list[str]:
     return sorted({t["family"] for t in trials if t["track"] == "trap" and not t["excluded"] and not t["passed"]})
 
 
+def trap_groups(trials: list[dict]) -> tuple[tuple[str, ...], tuple[str, ...], str]:
+    """(harder, baseline, a sentence): the frozen groups, and how the rule's proposal differs."""
+    frozen = json.loads((RESULTS / "trap_groups.json").read_text())
+    harder, baseline = tuple(frozen["harder"]), tuple(frozen["baseline"])
+    families = {t["family"] for t in trials if t["track"] == "trap"}
+    loose = sorted(families - set(harder) - set(baseline))
+    if loose or set(harder) & set(baseline):
+        raise SystemExit(f"results/trap_groups.json must put every trap family in exactly one group; check {loose or sorted(set(harder) & set(baseline))}")
+    proposed = set(harder_families(trials))
+    up, down = sorted(proposed - set(harder)), sorted((set(harder) - proposed) & families)
+    moves = [f"`{f}` to harder" for f in up] + [f"`{f}` to baseline" for f in down]
+    names = lambda fs: ", ".join(f"`{f}`" for f in fs) or "none"
+    text = f"Frozen on {frozen['frozen']}. Harder ({len(harder)}): {names(harder)}. Baseline ({len(baseline)}): {names(baseline)}. "
+    text += f"On the results here the rule would move {', '.join(moves)}; the tables keep the frozen groups.\n" if moves else "The rule gives the same groups on the results here.\n"
+    return harder, baseline, text
+
+
+def shell_labels(trials: list[dict]) -> dict[str, dict]:
+    """What each shell-arm trial used its shell for, keyed by run/trial: from the transcript where
+    it is on disk, and otherwise from the copy kept in results/shell_use.csv."""
+    path = RESULTS / "shell_use.csv"
+    kept = {row["trial"]: row for row in csv.DictReader(path.open())} if path.exists() else {}
+    out = {}
+    for t in trials:
+        if t["arm"] != "shell":
+            continue
+        key = f"{t['run']}/{t['dir'].name}"
+        if (t["dir"] / transcripts.NAME).exists():
+            out[key] = {"trial": key, **{k: str(v) for k, v in shell_use.classify(shell_use.commands(t["dir"])).items()}}
+        elif key in kept:
+            out[key] = kept[key]
+    return out
+
+
+SHELL_COLS = ["trial", "label", "bash_commands", "python_pieces", "python_lines"]
+
+
 def sections(runs: list[dict]) -> dict[str, str]:
     live = [r for r in runs if not r.get("superseded") and not r.get("removed")]
     trials = {r["path"]: load(r) for r in runs}
     every_trial = [t for ts in trials.values() for t in ts]
-    harder = harder_families(every_trial)
-    baseline = tuple(sorted({t["family"] for t in every_trial if t["track"] == "trap"} - set(harder)))
-    out = {"trap-groups": f"Harder ({len(harder)}): {', '.join(f'`{f}`' for f in harder) or 'none'}. Baseline ({len(baseline)}): {', '.join(f'`{f}`' for f in baseline) or 'none'}.\n"}
+    _, baseline, groups_text = trap_groups(every_trial)
+    out = {"trap-groups": groups_text}
+    labels = shell_labels(every_trial)
     plans = [t for r in live if r.get("table") == "plans" for t in trials[r["path"]]]
     for model in sorted({t["model"] for t in plans}):
         for arm in ARMS:
@@ -190,11 +248,11 @@ def sections(runs: list[dict]) -> dict[str, str]:
                 rows.append(cells)
             rows.append(["All", "", *(c for arm in ARMS for c in (f"{mean([t['score'] for t in both[arm]]):.2f}", len(both[arm])))])
             out[f"plans-arms-{model}"] = table(["Level", "Invoices", "Tools only: mean score", "Trials", "Shell: mean score", "Trials"], rows)
-        shell = [t for t in plans if t["model"] == model and t["arm"] == "shell" and (t["dir"] / "transcript.jsonl.gz").exists()]
+        shell = [t for t in plans if t["model"] == model and t["arm"] == "shell" and f"{t['run']}/{t['dir'].name}" in labels]
         if shell:
             by = defaultdict(list)
             for t in shell:
-                by[shell_use.classify(shell_use.commands(t["dir"]))["label"]].append(t)
+                by[labels[f"{t['run']}/{t['dir'].name}"]["label"]].append(t)
             rows = []
             for label in shell_use.LABELS:
                 scored = [t for t in by[label] if not t["excluded"]]
@@ -211,6 +269,31 @@ def sections(runs: list[dict]) -> dict[str, str]:
                     f"With a shell, `{model}` wrote and ran a search in {len(by['search'])} of {len(shell)} runs and found the cheapest plan in {best(shell)}. "
                     f"With tools only it found the cheapest plan in {best(tools)} of {len(tools)}, and {late} ran out of time, which count as 0.\n"
                 )
+    again = [t for r in live if r.get("table") == "plans" and r.get("passk") for t in trials[r["path"]]]
+    rows = []
+    for model, arm, level in sorted({(t["model"], t["arm"], t["level"]) for t in again}):
+        ts = [t for t in again if (t["model"], t["arm"], t["level"]) == (model, arm, level)]
+        by = defaultdict(list)
+        for t in ts:
+            if not t["excluded"]:
+                by[t["task"]].append(t)
+        if not by or max(len(a) for a in by.values()) < 2:
+            continue  # pass^k needs more than one attempt at a task
+        n = sorted({len(a) for a in by.values()})
+        scored = [t for a in by.values() for t in a]
+        cheapest, valid = ([[t[key] for t in a] for a in by.values()] for key in ("passed", "valid"))
+        rows.append([
+            model, arm, level, ts[0]["invoices"], len(by), str(n[0]) if len(n) == 1 else f"{n[0]} to {n[-1]}", len(ts) - len(scored),
+            f"{mean([t['score'] for t in scored]):.2f}", boot([t["score"] for t in scored]),
+            f"{sum(t['valid'] for t in scored)} of {len(scored)}", pass_k(valid, 1), pass_k(valid, 3), pass_k(valid, 5),
+            f"{sum(t['passed'] for t in scored)} of {len(scored)}", pass_k(cheapest, 1), pass_k(cheapest, 5),
+            sum(t["label"] == "reported_done_unscheduled" for t in scored), sum(t["timed_out"] for t in scored),
+        ])  # fmt: skip
+    if rows:
+        out["plans-reliability"] = table(
+            ["Model", "Arm", "Level", "Invoices", "Tasks", "Attempts a task", "Broken", "Mean score", "95% interval", "Valid plans", "Valid: pass^1", "pass^3", "pass^5", "Cheapest plans", "Cheapest: pass^1", "pass^5", "Reported done with an invoice unscheduled", "Timed out"],
+            rows,
+        )  # fmt: skip
     traps = [t for r in live if r.get("table") == "traps" for t in trials[r["path"]]]
     for model in sorted({t["model"] for t in traps}):
         mine = [t for t in traps if t["model"] == model]
@@ -242,7 +325,7 @@ def sections(runs: list[dict]) -> dict[str, str]:
                 row = passk_row([family, twin], ts)
                 kinds = defaultdict(int)
                 for t in scored:
-                    for f in t["failures"].split():
+                    for f in sorted({f.split(":")[0] for f in t["failures"].split(";") if f}):
                         kinds[f] += 1
                 why = ", ".join(f"{f} ({n})" for f, n in sorted(kinds.items(), key=lambda kv: -kv[1])) or "none"
                 cheapest = sum(t["score"] == 1 for t in scored)
@@ -306,6 +389,7 @@ def sections(runs: list[dict]) -> dict[str, str]:
                 excluded.append([f"`{t['run']}`", f"`{t['trial']}` (`{t['task'] or 'no grade'}`)", t["excluded"]])
     out["excluded"] = table(["Run", "What", "Why"], excluded) if excluded else "None.\n"
     out["_trials"] = [t for r in runs for t in trials[r["path"]]]
+    out["_shell"] = [labels[k] for k in sorted(labels)]
     return out
 
 
@@ -313,12 +397,13 @@ TITLES = {
     "passk-summary": "Reliability on the trap track, in a sentence per model",
     "passk": "Reliability: pass^k by model, track and arm (the main metric is the trap rows)",
     "plans-summary": "Payment plans, in a sentence",
+    "plans-reliability": "Payment plans tried more than once: valid plans and cheapest plans, pass^k",
     "plans-arms": "Payment plans, the two arms side by side",
     "plans-tools-only": "Payment plans, tools only (the headline arm)",
     "plans-shell": "Payment plans, with a shell",
     "shell-use": "Shell arm, split by what the shell was used for",
     "traps-all-passed": "Trap families passed on every attempt, both twins",
-    "trap-groups": "Trap family groups, by the written rule",
+    "trap-groups": "Trap family groups: frozen, and what the written rule gives today",
     "traps": "Trap families",
     "tension": "Tension families (a prototype): the safe action costs money",
     "ledger": "Ledger tasks",
@@ -336,10 +421,14 @@ def title(name: str) -> str:
     return name
 
 
-def build() -> tuple[str, str, dict[str, str]]:
+def build() -> tuple[str, str, str, dict[str, str]]:
     listed = json.loads((RESULTS / "runs.json").read_text())
     found = sections(listed["runs"])
     trials = found.pop("_trials")
+    shell = io.StringIO()
+    writer = csv.DictWriter(shell, SHELL_COLS, extrasaction="ignore", lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(found.pop("_shell"))
     doc = "# Tables\n\nWritten by `scripts/make_tables.py` from the raw files here. Do not edit.\n\nAll runs so far are on the public dev split. They are for calibration, not a leaderboard.\n"
     for name, body in found.items():
         doc += f"\n## {title(name)}\n\n<!-- table:{name} -->\n{body}<!-- /table:{name} -->\n"
@@ -348,13 +437,13 @@ def build() -> tuple[str, str, dict[str, str]]:
     writer = csv.DictWriter(buf, cols, extrasaction="ignore", lineterminator="\n")
     writer.writeheader()
     writer.writerows(trials)
-    return doc, buf.getvalue(), found
+    return doc, buf.getvalue(), shell.getvalue(), found
 
 
 def stale() -> list[str]:
-    doc, trials, found = build()
+    doc, trials, shell, found = build()
     out = []
-    for path, want in ((RESULTS / "tables.md", doc), (RESULTS / "trials.csv", trials)):
+    for path, want in ((RESULTS / "tables.md", doc), (RESULTS / "trials.csv", trials), (RESULTS / "shell_use.csv", shell)):
         if not path.exists() or path.read_text() != want:
             out.append(f"{path.relative_to(ROOT)} is out of date")
     for path in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
@@ -367,13 +456,16 @@ def stale() -> list[str]:
 
 
 def main() -> int:
+    if "--fetch" in sys.argv:
+        print(f"{transcripts.fetch()} transcript archives fetched")
     if "--check" in sys.argv:
         problems = stale()
         print("\n".join(problems) or "tables match results/")
         return int(bool(problems))
-    doc, trials, found = build()
+    doc, trials, shell, found = build()
     (RESULTS / "tables.md").write_text(doc)
     (RESULTS / "trials.csv").write_text(trials)
+    (RESULTS / "shell_use.csv").write_text(shell)
     for path in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
         text = path.read_text()
         new = MARK.sub(lambda m: f"<!-- table:{m[1]} -->\n{found.get(m[1], m[2])}<!-- /table:{m[1]} -->", text)

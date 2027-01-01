@@ -18,8 +18,11 @@ checks = []
 timeout_sec = 900.0
 user = "agent"
 
+# No `network_mode` here on purpose. The network is closed by this task's compose file, which
+# puts `main` and `company` on an internal network with no route out; the isolation probe checks
+# it. Harbor's own "no-network" and "allowlist" modes are refused on Docker hosts whose kernel
+# lacks nftables fib support (Docker Desktop among them), so they cannot be relied on here.
 [environment]
-network_mode = "public"
 build_timeout_sec = 600.0
 os = "linux"
 

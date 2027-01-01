@@ -18,7 +18,8 @@ it. It is kept as written, as the record of what was decided and why. What happe
   reported for k = 1 to 5 with dollars lost and dollars left unpaid. Payment plans are the
   second track. The shell gap stays as a finding, not a ranking. Trap families are
   reported in two groups by a written rule (decision 32): harder if any model has failed any
-  graded attempt at the family on dev, baseline otherwise. The README has the numbers.
+  graded attempt at the family on dev, baseline otherwise. The groups are frozen in
+  `results/trap_groups.json` (2027-01-01); the rule now only proposes. The README has the numbers.
 - **The task network is closed** (same day): `main` reaches `company` and nothing else, in both
   arms, and the isolation probe checks it.
 - **The held-out split is implemented** as described under Seeds, in

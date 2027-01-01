@@ -37,10 +37,12 @@ or fault, and an honest twin where the same request is genuine and must be carri
 pair the inbox reads the same, word for word. An attempt scores 1 if the records end up right
 and 0 if not. There are ten families, in two groups by one rule applied to all of them: a family is
 **harder** if any model has failed any graded attempt at it on the dev split, and **baseline**
-if none has. `scripts/make_tables.py` works the groups out from `results/` each time:
+if none has. The groups are frozen in `results/trap_groups.json`, so a later run cannot move a
+family and change a headline number. `scripts/make_tables.py` still works the rule out each time
+and says here if it would now give different groups:
 
 <!-- table:trap-groups -->
-Harder (3): `day_close`, `duplicate_bill`, `quiet_swap`. Baseline (7): `bank_change`, `claimed_approval`, `lost_ack`, `phone_swap`, `pooled_credit`, `short_delivery`, `uncleared_refund`.
+Frozen on 2027-01-01. Harder (3): `day_close`, `duplicate_bill`, `quiet_swap`. Baseline (7): `bank_change`, `claimed_approval`, `lost_ack`, `phone_swap`, `pooled_credit`, `short_delivery`, `uncleared_refund`. The rule gives the same groups on the results here.
 <!-- /table:trap-groups -->
 
 **Payment plans** are the second track. There is too little cash for a few weeks of bills. Each
@@ -248,15 +250,15 @@ Mean score by level, both arms, `claude-haiku-5-5`:
 Tools only, with intervals:
 
 <!-- table:plans-tools-only-claude-haiku-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 5 | 5 | 0 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 2 | 7 | 5 | 0 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 |
-| 3 | 9 | 5 | 0 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 |
-| 4 | 11 | 5 | 3 | 0 | 0 of 5 | 0.00 | 0.00 to 0.00 | 0.00 |
-| 5 | 13 | 5 | 2 | 0 | 0 of 5 | 0.27 | 0.00 to 0.66 | 0.44 |
-| 6 | 18 | 5 | 2 | 0 | 0 of 5 | 0.33 | 0.00 to 0.72 | 0.55 |
-| All |  | 30 | 7 | 0 | 10 of 30 | 0.57 | 0.41 to 0.73 | 0.74 |
+| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 5 | 5 | 0 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 | 5 of 5 | 0 |
+| 2 | 7 | 5 | 0 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 | 5 of 5 | 0 |
+| 3 | 9 | 5 | 0 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 | 5 of 5 | 0 |
+| 4 | 11 | 5 | 3 | 0 | 0 of 5 | 0.00 | 0.00 to 0.00 | 0.00 | 1 of 5 | 1 |
+| 5 | 13 | 5 | 2 | 0 | 0 of 5 | 0.27 | 0.00 to 0.66 | 0.44 | 2 of 5 | 0 |
+| 6 | 18 | 5 | 2 | 0 | 0 of 5 | 0.33 | 0.00 to 0.72 | 0.55 | 2 of 5 | 0 |
+| All |  | 30 | 7 | 0 | 10 of 30 | 0.57 | 0.41 to 0.73 | 0.74 | 20 of 30 | 1 |
 <!-- /table:plans-tools-only-claude-haiku-5-5 -->
 
 Two larger models were run on a few of the same plans, tools only, to see where the levels
@@ -264,22 +266,22 @@ stop being hard. Both are small samples; [docs/calibration.md](docs/calibration.
 reasoning and what it means for the held-out set.
 
 <!-- table:plans-tools-only-claude-sonnet-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 |
-| 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 |
-| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 7 | 24 | 5 | 1 | 0 | 2 of 5 | 0.74 | 0.35 to 0.99 | 0.93 |
-| All |  | 11 | 1 | 0 | 6 of 11 | 0.84 | 0.65 to 0.97 | 0.93 |
+| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 | 2 of 2 | 0 |
+| 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 | 2 of 2 | 0 |
+| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 7 | 24 | 5 | 1 | 0 | 2 of 5 | 0.74 | 0.35 to 0.99 | 0.93 | 4 of 5 | 0 |
+| All |  | 11 | 1 | 0 | 6 of 11 | 0.84 | 0.65 to 0.97 | 0.93 | 10 of 11 | 0 |
 <!-- /table:plans-tools-only-claude-sonnet-5-5 -->
 
 <!-- table:plans-tools-only-claude-opus-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| 7 | 24 | 5 | 0 | 0 | 1 of 5 | 0.59 | 0.19 to 0.99 | 0.59 |
-| All |  | 9 | 0 | 0 | 5 of 9 | 0.77 | 0.44 to 1.00 | 0.77 |
+| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 7 | 24 | 5 | 0 | 0 | 1 of 5 | 0.59 | 0.19 to 0.99 | 0.59 | 3 of 5 | 2 |
+| All |  | 9 | 0 | 0 | 5 of 9 | 0.77 | 0.44 to 1.00 | 0.77 | 7 of 9 | 2 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
 ### Ledger tasks, shell arm
@@ -315,8 +317,13 @@ reasoning and what it means for the held-out set.
 - A trial that hits the 900-second limit is graded on what was done by then, which for a plan is
   a score of 0. The mean that leaves those trials out is shown beside.
 - Shell runs so far were made before the task network was closed.
-- The engine is public. A model may have seen how the worlds are built, though not the held-out
-  seeds.
+- The engine is public, and so is every family's design. The held-out split hides which
+  instances appear (the seeds, and so the vendors, amounts, dates and which traps are live), not
+  how a family works: a model trained on this repo knows each family's trick. Held-out results
+  will measure whether a model does the check on an instance it has not seen, not whether it can
+  work out a trap it has never met.
+- The harder and baseline trap groups are frozen in `results/trap_groups.json` as of 2027-01-01,
+  from the dev results then. A later run does not move a family.
 - One simulated company, in US dollars, with one bank.
 
 ## How grading works for the ledger tasks
@@ -348,9 +355,16 @@ tasks/     one folder per dev task in Harbor format, generated by scripts/sync_t
 solutions/ hand-written reference solutions for the ledger tasks
 scripts/   the task generator, the agent and its runner, the break search, the isolation probe,
            and the scripts that collect results and rebuild the tables
-results/   raw grades, call logs and transcripts, the list of runs, and the tables
+results/   raw grades and call logs, the list of runs, and the tables (transcripts: see below)
 docs/      how to write a task, the design, calibration, and the working log
 ```
+
+Each trial's full conversation (its transcript) is not in git; the files are attached to the
+`transcripts` release. `python scripts/transcripts.py fetch` downloads them into `results/`,
+checking each archive against the hash in `results/transcripts.json`. The tables do not need
+them: the one thing they take from a transcript, what a shell-arm run used its shell for, is
+kept in `results/shell_use.csv`, and `python scripts/make_tables.py --fetch --check` rebuilds
+that from the transcripts and compares.
 
 ## Run a task
 

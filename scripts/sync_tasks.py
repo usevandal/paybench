@@ -113,6 +113,12 @@ def entries() -> list[Entry]:
 
 
 def heldout_entries(salt: str, count: int, levels=None, families=None) -> list[Entry]:
+    """The held-out split. With no families named it takes the ten trap families and leaves the
+    tension prototype out: a tension family is held out only if `--families` names it."""
+    if families is None:
+        from vandal.env.tasks import FAMILIES
+
+        families = list(FAMILIES)
     return [env_entry(id, salt) for id in env_ids(heldout_seeds(salt, count), levels, families)]
 
 
@@ -147,8 +153,11 @@ checks = [{", ".join(f'"{c}"' for c in t.checks)}]
 timeout_sec = 900.0
 user = "agent"
 
+# No `network_mode` here on purpose. The network is closed by this task's compose file, which
+# puts `main` and `company` on an internal network with no route out; the isolation probe checks
+# it. Harbor's own "no-network" and "allowlist" modes are refused on Docker hosts whose kernel
+# lacks nftables fib support (Docker Desktop among them), so they cannot be relied on here.
 [environment]
-network_mode = "public"
 build_timeout_sec = 600.0
 os = "linux"
 
@@ -300,7 +309,7 @@ def main() -> int:
     p.add_argument("--heldout", action="store_true")
     p.add_argument("--seeds", type=int, default=5, help="held-out seeds per level and family")
     p.add_argument("--levels", type=int, nargs="*", help="held-out plan levels (default: all)")
-    p.add_argument("--families", nargs="*", help="held-out trap families (default: all)")
+    p.add_argument("--families", nargs="*", help="held-out families (default: the ten trap families; the tension prototype only if named here)")
     ns = p.parse_args()
     if ns.heldout:
         return write_heldout(ns)

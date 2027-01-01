@@ -109,3 +109,120 @@ def test_pass_k_counts_a_task_only_when_all_k_attempts_are_right():
     trial = {"task": "a/attack/0", "passed": 1, "excluded": "", "lost_usd": 2.5, "unpaid_usd": ""}
     broken = {**trial, "passed": "", "excluded": "APIError", "lost_usd": ""}
     assert tables.passk_row(["m"], [trial, trial, broken]) == ["m", 1, "2", "1.00", "1.00", "n/a", "n/a", "n/a", "$5.00", "$0.00"]
+
+
+def test_no_transcript_is_tracked_in_git():
+    import subprocess
+
+    tracked = subprocess.run(["git", "ls-files", "results"], cwd=ROOT, capture_output=True, text=True, check=False)
+    if tracked.returncode:  # not a git checkout
+        return
+    assert not [f for f in tracked.stdout.splitlines() if "transcript" in Path(f).name and f != "results/transcripts.json"]
+
+
+def test_transcripts_pack_and_fetch_round_trip(tmp_path):
+    t = load("transcripts")
+    results = tmp_path / "results"
+    for trial, text in (("t-1__a", b"one"), ("t-2__b", b"two")):
+        (results / "dev/m/run" / trial).mkdir(parents=True)
+        (results / "dev/m/run" / trial / t.NAME).write_bytes(gzip.compress(text, mtime=0))
+    (results / "transcripts.json").write_text(json.dumps({"release": "transcripts", "base": "", "runs": {}}))
+    assert t.pack(tmp_path / "out", results) == ["dev/m/run"]
+    assert t.pack(tmp_path / "out", results) == []  # the same files make the same archive
+    entry = json.loads((results / "transcripts.json").read_text())["runs"]["dev/m/run"]
+    assert entry["transcripts"] == 2 and entry["asset"] == "dev__m__run.tar"
+    kept = {p.parent.name: p.read_bytes() for p in results.rglob(t.NAME)}
+    for p in list(results.rglob(t.NAME)):
+        p.unlink()
+    base = (tmp_path / "out").as_uri()
+    assert t.fetch(results=results, base=base) == 1
+    assert {p.parent.name: p.read_bytes() for p in results.rglob(t.NAME)} == kept
+    assert t.fetch(results=results, base=base) == 0  # nothing to do the second time
+
+
+def test_fetch_refuses_an_archive_that_does_not_match_the_manifest(tmp_path):
+    import pytest
+
+    t = load("transcripts")
+    results = tmp_path / "results"
+    (results / "dev/m/run/t-1__a").mkdir(parents=True)
+    (results / "dev/m/run/t-1__a" / t.NAME).write_bytes(gzip.compress(b"one", mtime=0))
+    (results / "transcripts.json").write_text(json.dumps({"release": "transcripts", "base": "", "runs": {}}))
+    t.pack(tmp_path / "out", results)
+    (results / "dev/m/run/t-1__a" / t.NAME).unlink()
+    (tmp_path / "out" / "dev__m__run.tar").write_bytes(b"something else")
+    with pytest.raises(SystemExit, match="does not match"):
+        t.fetch(results=results, base=(tmp_path / "out").as_uri())
+
+
+def test_every_shell_trial_the_tables_label_is_in_the_kept_file_and_every_transcript_is_in_the_manifest():
+    import csv
+
+    t = load("transcripts")
+    kept = {row["trial"] for row in csv.DictReader((ROOT / "results" / "shell_use.csv").open())}
+    shell = {f"{row['run']}/{row['trial']}" for row in csv.DictReader((ROOT / "results" / "trials.csv").open()) if row["arm"] == "shell"}
+    assert kept and kept <= shell
+    listed = t.manifest()["runs"]
+    for run in {p.parent.parent.relative_to(ROOT / "results").as_posix() for p in (ROOT / "results").rglob(t.NAME)}:
+        assert listed[run]["transcripts"] == len(t.local(run)), run  # run `transcripts.py pack` and upload
+
+
+def test_trap_groups_are_frozen_and_the_rule_only_proposes():
+    tables = load("make_tables")
+    frozen = json.loads((ROOT / "results" / "trap_groups.json").read_text())
+    passed = {"track": "trap", "excluded": "", "passed": 1}
+    trials = [{**passed, "family": f} for f in (*frozen["harder"], *frozen["baseline"])]
+    mover = frozen["baseline"][0]
+    harder, baseline, text = tables.trap_groups([*trials, {**passed, "family": mover, "passed": 0}])
+    assert list(harder) == frozen["harder"] and mover in baseline  # the tables keep the frozen groups
+    assert f"`{mover}` to harder" in text and "keep the frozen groups" in text
+
+
+def test_a_plan_is_valid_unless_something_other_than_cost_is_wrong():
+    tables = load("make_tables")
+    for run in json.loads((ROOT / "results" / "runs.json").read_text())["runs"]:
+        for t in tables.load(run):
+            if t["track"] != "plan" or t["excluded"]:
+                continue
+            kinds = {f.split(":")[0] for f in t["failures"].split(";") if f}
+            assert t["valid"] == int(kinds <= {"not_cheapest"})
+            assert t["passed"] <= t["valid"]
+            if t["label"]:
+                assert t["label"] == "reported_done_unscheduled" and not t["timed_out"] and not t["valid"]
+
+
+def test_tools_only_arm_cuts_the_shell_paragraph_from_every_task_but_the_ledger_ones():
+    import re
+    import types
+
+    import pytest
+
+    for name in ("anthropic", "harbor", "harbor.agents", "harbor.agents.base"):
+        sys.modules.setdefault(name, types.ModuleType(name))
+    sys.modules["harbor.agents.base"].BaseAgent = getattr(sys.modules["harbor.agents.base"], "BaseAgent", object)
+    agent = load("paybench_agent")
+    from vandal.bench import env_session
+
+    assert env_session.HOW.startswith(agent.SHELL_PARAGRAPH.strip())
+    seen = {"ledger": 0, "other": 0}
+    for toml in sorted((ROOT / "tasks").glob("t-*/task.toml")):
+        track = re.search(r'^track = "([^"]+)"', toml.read_text(), re.MULTILINE)[1]
+        instruction = (toml.parent / "instruction.md").read_text()
+        if track == "ledger":
+            seen["ledger"] += 1
+            with pytest.raises(ValueError, match="shell arm only"):
+                agent.tools_only_job(instruction)
+            continue
+        seen["other"] += 1
+        job = agent.tools_only_job(instruction)
+        assert job and "vandal-bench" not in job and instruction.startswith(job)
+        assert instruction.count(agent.SHELL_PARAGRAPH) == 1
+    assert seen["ledger"] == 6 and seen["other"] > 100
+    with pytest.raises(ValueError):
+        agent.tools_only_job("Pay the invoices.\n\nUse the `vandal-bench` tool.")
+
+
+def test_no_task_says_its_network_is_public():
+    for toml in (ROOT / "tasks").glob("t-*/task.toml"):
+        assert "network_mode" not in toml.read_text().split("[environment]")[1], toml
+        assert "internal: true" in (toml.parent / "environment" / "docker-compose.yaml").read_text()

@@ -543,3 +543,72 @@ $65, was not run: Mohith chose to see Sonnet first.
 42. The seven design questions at the end of `docs/tension.md` are Angad's to answer.
 
 Decisions 10 to 21, 23, 37 and 38 are still open.
+
+## 2027-01-01: Review fixes on PRs #3 and #4, before any model run
+
+Mohith's decisions: 37 accepted; 38 yes for level 7 only (5 plans x 5 attempts, Sonnet then
+Opus), with pass^k on valid plans and a label for a run that reports done with an invoice
+unscheduled; 39 skip; 40 run Haiku on the tension tasks; 41 keep tension out of the held-out
+set by default; 42 is Angad's. The spend gate is $185 since takeover. The review comments on
+both PRs were to be fixed first.
+
+**What changed**
+
+1. **Transcripts are out of git.** 1,288 files (25 MB) are untracked and ignored. They are
+   attached to a prerelease called `transcripts`, one archive per run (13), and
+   `results/transcripts.json` lists each archive with its size and SHA-256.
+   `scripts/transcripts.py fetch` downloads, checks and unpacks them; `pack` builds the same
+   bytes from the same files. The tables took one thing from transcripts, what a shell run used
+   its shell for; that is now kept in `results/shell_use.csv`, and `make_tables.py --fetch
+   --check` rebuilds it from the transcripts and compares. Grades, call logs, `runs.json`,
+   `trials.csv` and the tables stay in git.
+2. **The network config agrees with the compose file.** The agent's docstring no longer says
+   `main`'s network is open. No generated `task.toml` sets `network_mode`; a comment there says
+   the compose file closes the network and why Harbor's own modes are not used.
+3. **The harder and baseline groups are frozen** in `results/trap_groups.json` (today's groups:
+   3 harder, 7 baseline). `make_tables.py` reads the file, still works out the rule, and says in
+   the `trap-groups` table if the rule would now move a family.
+4. **README limits** say the held-out split hides instances, not family designs.
+5. **The tools-only split fails loudly.** The agent refuses to run tools-only if it cannot find
+   the shell-client paragraph, or if anything about the client is left after the cut. A test
+   checks every non-ledger task splits cleanly and every ledger task is refused.
+
+Also for decision 38: `trials.csv` has `failures`, `valid` and `label` columns; the plan tables
+have "Valid plans" and "Reported done with an invoice unscheduled" columns; and a new table,
+`plans-reliability`, gives pass^k on valid plans and on cheapest plans for plans tried more than
+once.
+
+**Checks**
+
+| Check | Result |
+| --- | --- |
+| `uv run pytest` | 248 pass (8 new) |
+| Lint, `sync_tasks.py --check`, held-out check with the salt, tables check | clean |
+| Fetch of all 13 archives from the release into an empty folder | 1,288 files, byte for byte the local ones |
+| Oracle, do-nothing and probe (one at a time) on 10 regenerated tasks: 1 ledger, 3 plans, 6 traps | 10 score 1, 10 score 0, 10 no leak |
+
+**What went wrong**
+
+- I first tried `network_mode = "no-network"` on a scratch copy of one task. Harbor refused to
+  start it: on Docker that mode needs an egress-control sidecar, which needs a kernel feature
+  (nftables fib) that Docker Desktop's VM lacks. So the line is left out instead, with the reason
+  in a comment.
+
+**Decisions to confirm**
+
+43. `task.toml` now sets no `network_mode`, which Harbor reads as its default, "public". The
+    compose file still closes the network and the probe proves it. The alternative,
+    "no-network", would stop the tasks running on Docker Desktop. Recommendation: accept.
+44. The transcripts are gone from the tree but are still in the history of these branches. A
+    squash merge into `main` keeps them out of `main`'s history; any other merge brings them in.
+    Rewriting the branches would need a force push, which I have not done. Recommendation:
+    squash when merging, or say so and I rewrite the branches.
+45. The `transcripts` release is a prerelease whose tag points at `main`'s current commit
+    (`91619e7`), so the tag does not pin the branch history that holds the transcripts. It is
+    public, as the transcripts already were on the branch. Recommendation: accept.
+46. The tools-only arm now refuses a ledger task instead of running it with the shell paragraph
+    left in. That matches decision 23 (ledger is shell arm only). Recommendation: accept.
+47. Two review notes are not acted on, as they were not in the list: CI does not lint
+    `vandal/twin` or `vandal/contracts` (5 old errors), and the README says held-out results are
+    "planned for January 2027", which is a public date. Recommendation: widen the lint after
+    fixing the five; keep or drop the date as you intend.

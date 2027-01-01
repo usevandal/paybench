@@ -7,6 +7,10 @@ For each trial: the grade and the call log as the company wrote them, and a trim
 `--transcripts`, also the agent's transcript, gzipped. Machine paths and Harbor's full config
 are left out, and anything shaped like a key or token is replaced before a file is written.
 `make_tables.py` reads the copy.
+
+Transcripts are not committed: git ignores them. After collecting, `python scripts/transcripts.py
+pack <dir>` writes one archive per run and lists it in `results/transcripts.json`, and the
+archives are uploaded to the `transcripts` release.
 """
 
 import gzip

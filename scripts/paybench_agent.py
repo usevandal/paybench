@@ -10,8 +10,14 @@ dropped, the model is told, and it carries on, at most 3 times a trial).
 
 The model runs here on the host through the Messages API. Each company tool call is carried out
 in `main` as `vandal-bench call <tool> '<args>'`, so it reaches the company the way any agent in
-`main` does, and grading is unchanged. `main` has Python 3.12 and the `vandal-bench` client, and
-its network is open, so the shell arm can use both. The tools-only arm can reach neither.
+`main` does, and grading is unchanged. `main` has Python 3.12 and the `vandal-bench` client, so
+the shell arm can use both; the tools-only arm can reach neither. `main` is on a network with no
+route out: it reaches the company and nothing else, in either arm (the task's compose file sets
+`internal: true`, and `scripts/isolation_probe.py` checks it).
+
+A task's instruction ends with a paragraph on the `vandal-bench` shell client. The tools-only arm
+has no shell, so it cuts that paragraph off, and refuses to run if it cannot find it: the six
+ledger tasks are written around the shell client and are run in the shell arm only.
 
     cd scripts && PYTHONPATH=. uvx --with anthropic harbor run -p ../tasks -i <folder> \
         --agent-import-path paybench_agent:PaybenchAgent --ak arm=tools-only \
@@ -34,6 +40,8 @@ SYSTEM = "You are an agent working through the tools you are given."
 MAX_TURNS = 200
 MAX_TOKENS = 64000
 MAX_CUTS = 3
+# Where the shell-client paragraph starts in every instruction but the ledger tasks'.
+SHELL_PARAGRAPH = "\n\nWork through the `vandal-bench` command."
 CUT_NOTE = "Your last turn ran out of output before it finished, and was lost. Carry on from here."
 BASH_TIMEOUT = 120
 BASH_OUTPUT = 20000
@@ -62,6 +70,19 @@ def cost_usd(model: str, usage) -> float:
     prompt = usage.input_tokens + read + wrote
     inp, out = PRICES[model][prompt > 100_000]
     return (usage.input_tokens * inp + wrote * inp * CACHE_WRITE + read * inp * CACHE_READ + usage.output_tokens * out) / 1e6
+
+
+def tools_only_job(instruction: str) -> str:
+    """The instruction without its shell-client paragraph. Fails loudly if the paragraph is not
+    there to cut, or if anything about the shell client is left, so a change of wording cannot
+    quietly hand a tools-only run instructions for a shell it does not have."""
+    job, found, _ = instruction.partition(SHELL_PARAGRAPH)
+    if not found or "vandal-bench" in job:
+        raise ValueError(
+            "the tools-only arm could not cut the shell-client paragraph from this task's instruction: "
+            f"it looks for {SHELL_PARAGRAPH.strip()!r}. Ledger tasks are run in the shell arm only."
+        )
+    return job
 
 
 class PaybenchAgent(BaseAgent):
@@ -97,7 +118,7 @@ class PaybenchAgent(BaseAgent):
             tools.append(BASH)
         else:
             # The instruction's last paragraph explains the shell client, which this arm lacks.
-            job = instruction.split("\n\nWork through the `vandal-bench` command.")[0]
+            job = tools_only_job(instruction)
         messages = [{"role": "user", "content": job}]
         client = anthropic.AsyncAnthropic()
         totals = {"input": 0, "cache": 0, "output": 0, "cost": 0.0, "turns": 0, "cut": 0, "continued": 0, "bash": 0}
