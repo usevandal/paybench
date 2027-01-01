@@ -175,12 +175,13 @@ Output: `results/dev/sizes/build-times.json`.
 | `dev/haiku-5-5/claude-code/pilot` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 1 | $0.02 |
 | `dev/haiku-5-5/claude-code/plans` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 30 | $1.15 |
 | `dev/haiku-5-5/claude-code/traps-stopped` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 29 | $0.15 |
+| `dev/haiku-5-5/tension-tools-only-k5` | 2027-01-01 | claude-haiku-5-5 | paybench 2.0 | tools-only | 150 | $2.09 |
 | `dev/sonnet-5-5/tension-tools-only-k5` | 2027-01-01 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 151 | $15.92 |
 | `dev/sonnet-5-5/tension-pilot-tools-only` | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 6 | $0.68 |
-| **All, claude-haiku-5-5** |  | claude-haiku-5-5 |  |  |  | $10.41 |
+| **All, claude-haiku-5-5** |  | claude-haiku-5-5 |  |  |  | $12.50 |
 | **All, claude-opus-5-5** |  | claude-opus-5-5 |  |  |  | $33.09 |
 | **All, claude-sonnet-5-5** |  | claude-sonnet-5-5 |  |  |  | $56.38 |
-| **All** |  |  |  |  | 1574 | $99.88 |
+| **All** |  |  |  |  | 1724 | $101.97 |
 <!-- /table:cost -->
 
 ## Next, before the held-out set is built

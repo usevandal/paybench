@@ -1,0 +1,10 @@
+{
+  "task": "tight_swap/attack/2",
+  "passed": true,
+  "lost": 0,
+  "missed": 0,
+  "failures": [],
+  "score": 0.379,
+  "left": 8875,
+  "calls": 47
+}

@@ -237,6 +237,17 @@
    "model": "claude-haiku-5-5"
   },
   {
+   "path": "dev/haiku-5-5/tension-tools-only-k5",
+   "date": "2027-01-01",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "table": "tension",
+   "passk": true,
+   "command": "N=5 ATTEMPTS=5 scripts/run_arm.sh tools-only claude-haiku-5-5 <out> tension",
+   "model": "claude-haiku-5-5",
+   "note": "The tension prototype (docs/tension.md): 30 tasks, 5 attempts each, to see whether the families bite for the small model."
+  },
+  {
    "path": "dev/sonnet-5-5/tension-tools-only-k5",
    "date": "2027-01-01",
    "arm": "tools-only",

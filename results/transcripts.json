@@ -32,6 +32,12 @@
    "sha256": "911690c82fac35df48e0841c6fc71c67f9e01f4c1e882b126ad89756dc55c863",
    "transcripts": 30
   },
+  "dev/haiku-5-5/tension-tools-only-k5": {
+   "asset": "dev__haiku-5-5__tension-tools-only-k5.tar",
+   "bytes": 6799360,
+   "sha256": "b560cb13f13436820c44475f2d127ab590cb0b57eb6e03c54a84a6a27d558061",
+   "transcripts": 150
+  },
   "dev/haiku-5-5/traps-tools-only": {
    "asset": "dev__haiku-5-5__traps-tools-only.tar",
    "bytes": 1259520,
