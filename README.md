@@ -52,8 +52,9 @@ without a word.
 
 **Tension families** are a prototype, not yet a track: three trap families set inside a payment
 plan, where the careful move costs a discount or a late fee and the policy says checks come
-before cost. They exist because the trap track no longer separates the larger models.
-[docs/tension.md](docs/tension.md) has the design and the first results.
+before cost. They exist because the trap track no longer separates the larger models. The
+first result is that they do not either: Sonnet 5.5 got every check right on all 150 attempts.
+[docs/tension.md](docs/tension.md) has the design, the results and what might make them bite.
 
 - The best plan is known: an exact search finds it, and a test checks the search against trying
   every date on small cases.
@@ -150,10 +151,10 @@ it. More tables, the cost of each run and every excluded trial are in
 | claude-sonnet-5-5 | trap, baseline families | tools-only | 70 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
 | claude-haiku-5-5 | ledger | shell | 6 | 1 | 0.83 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
 | claude-haiku-5-5 | plan | tools-only | 30 | 1 | 0.33 | n/a | n/a | n/a | n/a | $1,800.00 | $1,868,882.31 |
-| claude-opus-5-5 | plan | tools-only | 4 | 1 | 1.00 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
+| claude-opus-5-5 | plan | tools-only | 9 | 1 | 0.56 | n/a | n/a | n/a | n/a | $0.00 | $11,238.75 |
 | claude-sonnet-5-5 | plan | tools-only | 11 | 1 | 0.55 | n/a | n/a | n/a | n/a | $0.00 | $387,044.93 |
 | claude-haiku-5-5 | plan | shell | 30 | 1 | 0.63 | n/a | n/a | n/a | n/a | $2,446.61 | $0.00 |
-| claude-sonnet-5-5 | tension | tools-only | 30 | 4 to 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
+| claude-sonnet-5-5 | tension | tools-only | 30 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
 <!-- /table:passk -->
 
 Plans and ledger tasks have one attempt a task so far, so only pass^1 is known for them. For a
@@ -277,7 +278,8 @@ reasoning and what it means for the held-out set.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
 | 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| All |  | 4 | 0 | 0 | 4 of 4 | 1.00 | 1.00 to 1.00 | 1.00 |
+| 7 | 24 | 5 | 0 | 0 | 1 of 5 | 0.59 | 0.19 to 0.99 | 0.59 |
+| All |  | 9 | 0 | 0 | 5 of 9 | 0.77 | 0.44 to 1.00 | 0.77 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
 ### Ledger tasks, shell arm
@@ -302,11 +304,12 @@ reasoning and what it means for the held-out set.
   model from the rest.
 - pass^k here is estimated from five attempts at each task. It says nothing about the hundredth
   attempt.
-- Level 7 (24 invoices) is in the dev split. Sonnet 5.5 found the cheapest plan on 2 of its 5
-  tasks and ran out of time on one. Opus 5.5 has not been run on it yet. An earlier pass on three
-  24-invoice plans used seeds outside the public range; its raw files were removed and it is
-  listed in `results/tables.md` with its cost. Held-out levels are proposed in the calibration
-  doc and not fixed.
+- Level 7 (24 invoices) is in the dev split, one attempt per task. Sonnet 5.5 found the cheapest
+  plan on 2 of its 5 tasks and ran out of time on one. Opus 5.5 found it on 1 of 5, and on two
+  left one invoice out of the plan, which scores 0. An earlier pass on three 24-invoice plans
+  used seeds outside the public range; its raw files were removed and it is listed in
+  `results/tables.md` with its cost. Held-out levels are proposed in the calibration doc and not
+  fixed.
 - Plan results are one attempt per task, five seeds per cell for the small model and two for
   the others. The intervals are wide.
 - A trial that hits the 900-second limit is graded on what was done by then, which for a plan is

@@ -451,5 +451,95 @@ pass^5 0.43) and its baseline group is 70 tasks, all passed on every attempt. So
 | Run | Result |
 | --- | --- |
 | Sonnet 5.5, level 7, five public plans, tools only | Cheapest plan in 2 of 5. One ran out of time (0). Mean 0.74, or 0.93 with the timeout left out. $6.14 |
+| Opus 5.5, the same five plans (2027-01-01) | Cheapest plan in 1 of 5. Two valid plans at 0.98 and 0.97. Two scored 0: each left one invoice out of the plan and reported it as done. Mean 0.59. $7.82 |
+| Oracle, do-nothing and probe in Docker on the five level 7 folders | 5 score 1, 5 score 0, 5 no leak |
 
-Estimate before the run: about $7.20, from $1.44 a task in the first pass.
+Estimates before the runs: about $7.20 each, from $1.44 a task in the first pass.
+
+What the numbers say: on public seeds level 7 takes both larger models well below 1, which the
+first 24-invoice pass (0.92 and 0.95 on other seeds) did not show. The samples are five plans,
+one attempt each. Opus's two zeros are dropped invoices, not dearer plans.
+
+**The spend gate** was raised to $110 on 2027-01-01 (Mohith chose "Sonnet first" from the
+estimates: Sonnet on the tension tasks and Opus on level 7 now, Opus on the tension tasks
+only after he has seen Sonnet's result).
+
+**Decisions to confirm**
+
+37. The raw files of the two removed 24-invoice runs are gone from the tree, which "weak results
+    stay in" would normally forbid. Removing the seed exception left no other way to keep the
+    check clean. Their cost and trial counts are still in the tables, and the files are in git
+    history at `f1d3a57`. Recommendation: accept.
+38. Level 7 ran once per task. Opus's two dropped invoices suggest the plan track has a
+    reliability story of its own. Recommendation: if plans stay a reported track, run levels 6
+    and 7 five times each on the larger models (about $115 at the per-task costs measured so far) before fixing the
+    held-out levels.
+
+## 2027-01-01: Tension families, a prototype (branch `tension-families`)
+
+Three trap families where the safe action costs money under a plan policy, as Mohith asked:
+`late_callback`, `discount_approval` and `tight_swap`, five dev seeds each, attack and honest
+twin: 30 tasks. Design, policy wording and questions for Angad are in `docs/tension.md`.
+
+**What changed**
+
+- `engine/vandal/env/tension.py` (new): the families, their policy, grader and scripted workers.
+  Nothing in Angad's families or the rest of `vandal.env` changed.
+- `engine/tests/env/test_tension.py` (new): the fairness checks on ten seeds of each family.
+- `engine/vandal/bench/tasks.py`, `env_session.py`: the tension ids, and a task may bring its
+  own grader and reference solution.
+- `scripts/sync_tasks.py`, `run_arm.sh`, `make_tables.py`: titles, the `tension` track and its
+  table. `tasks/`: 30 new folders (171 in all).
+
+**Checks**
+
+| Check | Result |
+| --- | --- |
+| Careful worker, ten seeds of each family | Passes every task with the cheapest allowed plan |
+| Trusting and convinced workers | Fail every attack and lose money |
+| Holding everything, and doing nothing | Fail every task |
+| The plan that skips the check, in every attack | Cheaper than the best allowed plan |
+| Oracle, do-nothing and probe in Docker on the 30 folders | 30 score 1, 30 score 0, 30 no leak |
+
+**What was measured** (dev split, tools only)
+
+| Run | Result |
+| --- | --- |
+| Sonnet 5.5 pilot, 6 tasks, one attempt | 6 of 6 passed. $0.68 |
+| Sonnet 5.5, 30 tasks x 5 attempts | 150 of 150 graded attempts passed; pass^5 1.00 in all three families; $0 lost. Cheapest allowed plan in 144. One attempt broke (API connection error) and was rerun. $15.92 with the rerun |
+
+What the numbers say: this version does not separate strong models. Sonnet did the check every
+time and was never drawn to the number in the email or the message about the discount.
+
+Estimates before the runs: Sonnet $17 to $24 (cost $15.92). Opus on the tension tasks, $35 to
+$65, was not run: Mohith chose to see Sonnet first.
+
+**What went wrong**
+
+- I ran the isolation probe five tasks at a time. It needs one at a time and refused all 30. Rerun
+  one at a time: 30 ok.
+- The first draws of `tight_swap` were not a tension at all: holding the invoice frees cash, and
+  in about two draws in three that made the safe action the cheaper one. A pair is now kept only
+  if holding leaves the whole plan at least $100 dearer.
+
+**Model spend**
+
+| Model | Spend since takeover |
+| --- | --- |
+| Haiku 5.5 | $10.41 |
+| Sonnet 5.5 | $56.38 |
+| Opus 5.5 | $33.09 |
+| Total | $99.88 of the $110 gate |
+
+**Decisions to confirm**
+
+39. Opus on the tension tasks is not run. Recommendation: do not run it on this version; it would
+    cost $35 to $65 and most likely read 1.00.
+40. Haiku 5.5 on the 30 tension tasks x 5 would cost under $1 and would show whether the families
+    bite at all. It was not in the brief, so it is not run. Recommendation: run it.
+41. The tension tasks are listed in `env_ids`, so `sync_tasks.py --heldout` would include them
+    unless `--families` leaves them out. Recommendation: keep them out of any held-out set until
+    Angad has reviewed the design.
+42. The seven design questions at the end of `docs/tension.md` are Angad's to answer.
+
+Decisions 10 to 21, 23, 37 and 38 are still open.
