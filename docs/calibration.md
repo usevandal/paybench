@@ -2,29 +2,37 @@
 
 Status: a proposal, with the evidence. The held-out set has not been built. Every table here is
 filled in from `results/` by `scripts/make_tables.py`. All runs are on the public dev split, one
-attempt per task, in the tools-only arm unless said otherwise, on 2026-12-31.
+attempt per task, in the tools-only arm unless said otherwise, on 2026-12-31. What the table
+columns call invoices, earlier notes called vendors.
 
 ## The short answer
 
-No level that exists today keeps the strongest model tested below 1. `claude-opus-5-5` found the
-cheapest plan in every plan it was given at levels 5 and 6, and `claude-sonnet-5-5` in both of
-its 18-vendor plans. The samples are tiny (two plans per level), but they point one way: the
-held-out set needs plans larger than level 6, and that has to be measured before it is built.
+Size takes the strongest model off the exact answer, but not far off 1. On three 24-invoice
+plans, `claude-opus-5-5` found the cheapest plan in none and scored 0.94 to 0.95 on each, with
+valid plans $69 to $114 dearer than the best. `claude-sonnet-5-5` also found none, with a mean
+of 0.92. At 18 invoices and below, Opus found the cheapest plan every time. Three plans per
+model is a tiny sample.
 
-Proposed held-out plan levels:
+So by mean score no level that exists, or that the engine can build today, puts the strongest
+model "well below 1". By exact answers (pass^1 on plans), 24 invoices does: 0 of 3 for both
+larger models.
 
-| Level | Vendors | Traps | Why |
+Proposed held-out plan levels, unchanged from before the 24-invoice pass:
+
+| Level | Invoices | Traps | Why |
 | --- | --- | --- | --- |
 | 4 | 11 | 4 | Separates the small model from the middle one |
 | 5 | 13 | 5 | The same, and the middle model is not at 1 here |
-| 6 | 18 | 5 | Largest level that exists; the small model is far from 1 |
-| 7 (new) | 24 | 5 | To be measured. The engine already builds it and proves it fair |
+| 6 | 18 | 5 | Largest level in the dev split; the small model is far from 1 |
+| 7 (new) | 24 | 5 | Measured here: neither larger model found the cheapest plan |
 
-Levels 1 to 3 would be left out of the headline: the smallest model scores 0.82 or more on each.
+Levels 1 to 3 would be left out: the smallest model scores 0.82 or more on each.
 
-What is not known: whether 24 vendors is enough to bring Opus 5.5 below 1. That was not run,
-because a 24-vendor plan is on neither the dev split nor a level that exists, and the brief
-allowed the larger models on the dev split only. See "Next" below.
+The levels are not fixed. Since the headline moved to reliability on the trap track (see the
+README), the plan track is second, and Mohith fixes its levels after reading this and the
+pass^k results. If plans are to separate strong models by score and not only by exact answers,
+that needs a change in `engine/vandal/env/` (larger plans, more live traps, or tighter cash),
+which is Angad's code.
 
 ## Evidence
 
@@ -98,7 +106,8 @@ The `cash_forecast` tool shows the discounted amounts, so the information was th
 | 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 |
 | 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 |
 | 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| All |  | 6 | 0 | 0 | 4 of 6 | 0.93 | 0.84 to 1.00 | 0.93 |
+| 7 | 24 | 3 | 0 | 0 | 0 of 3 | 0.92 | 0.83 to 0.98 | 0.92 |
+| All |  | 9 | 0 | 0 | 4 of 9 | 0.93 | 0.86 to 0.98 | 0.93 |
 <!-- /table:plans-tools-only-claude-sonnet-5-5 -->
 
 <!-- table:plans-tools-only-claude-opus-5-5 -->
@@ -106,23 +115,27 @@ The `cash_forecast` tool shows the discounted amounts, so the information was th
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
 | 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| All |  | 4 | 0 | 0 | 4 of 4 | 1.00 | 1.00 to 1.00 | 1.00 |
+| 7 | 24 | 3 | 0 | 0 | 0 of 3 | 0.95 | 0.94 to 0.95 | 0.95 |
+| All |  | 7 | 0 | 0 | 4 of 7 | 0.98 | 0.95 to 0.99 | 0.98 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
-- Haiku 5.5 is near 1 up to 9 vendors and well below it from 11. From 11 vendors it also runs
+- Haiku 5.5 is near 1 up to 9 invoices and well below it from 11. From 11 invoices it also runs
   out of the 900 seconds in about half its trials.
-- Sonnet 5.5 missed the cheapest plan once at 11 vendors and once at 13, each time with a valid
+- Sonnet 5.5 missed the cheapest plan once at 11 invoices and once at 13, each time with a valid
   plan that cost more. It never ran out of time.
 - Opus 5.5 was run on levels 5 and 6 only, to save money, and got every plan exactly right.
+- Level 7 in these tables is the proposed one: 24 invoices, all five traps with three live, on
+  seeds 9000 to 9002, which are in neither split. Both larger models left valid plans that cost
+  a little more than the best. Neither ran out of time.
 
 ### How large a plan the engine can build
 
-`scripts/plan_sizes.py` builds plans with all five traps at 18, 24, 30 and 36 vendors, two seeds
+`scripts/plan_sizes.py` builds plans with all five traps at 18, 24, 30 and 36 invoices, two seeds
 each, and runs the proof on each (the careful worker passes; forgetting any live trap fails).
 Output: `results/dev/sizes/build-times.json`.
 
-- 18 and 24 vendors: built and proved, in under three seconds each.
-- 30 and 36 vendors: the builder fails (`IndexError: pop from empty list`). It runs out of
+- 18 and 24 invoices: built and proved, in under three seconds each.
+- 30 and 36 invoices: the builder fails (`IndexError: pop from empty list`). It runs out of
   something it draws from. Going past 24 needs a change in `engine/vandal/env/`, which is
   Angad's code.
 
@@ -139,6 +152,8 @@ Output: `results/dev/sizes/build-times.json`.
 | `dev/haiku-5-5/break-tools-only` | 2026-12-31 | claude-haiku-5-5 | paybench 2.0 | tools-only | 15 | $0.55 |
 | `dev/sonnet-5-5/plans-tools-only` | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 6 | $3.79 |
 | `dev/opus-5-5/plans-tools-only` | 2026-12-31 | claude-opus-5-5 | paybench 2.0 | tools-only | 4 | $4.17 |
+| `dev/sonnet-5-5/plans24-tools-only` | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 3 | $4.31 |
+| `dev/opus-5-5/plans24-tools-only` | 2026-12-31 | claude-opus-5-5 | paybench 2.0 | tools-only | 3 | $4.35 |
 | `dev/haiku-5-5/pilot-shell` | 2026-12-30 | claude-haiku-5-5 | paybench 2.0 | shell | 1 | $0.02 |
 | `dev/haiku-5-5/v1/pilot-tools-16k-cap` | 2026-12-30 | claude-haiku-5-5 | tools-only 1.0 | tools-only | 1 | $0.01 |
 | `dev/haiku-5-5/v1/pilot-tools` | 2026-12-30 | claude-haiku-5-5 | tools-only 1.0 | tools-only | 1 | $0.02 |
@@ -148,17 +163,14 @@ Output: `results/dev/sizes/build-times.json`.
 | `dev/haiku-5-5/claude-code/plans` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 30 | $1.15 |
 | `dev/haiku-5-5/claude-code/traps-stopped` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 29 | $0.15 |
 | **All, claude-haiku-5-5** |  | claude-haiku-5-5 |  |  |  | $8.62 |
-| **All, claude-opus-5-5** |  | claude-opus-5-5 |  |  |  | $4.17 |
-| **All, claude-sonnet-5-5** |  | claude-sonnet-5-5 |  |  |  | $3.79 |
-| **All** |  |  |  |  | 306 | $16.57 |
+| **All, claude-opus-5-5** |  | claude-opus-5-5 |  |  |  | $8.52 |
+| **All, claude-sonnet-5-5** |  | claude-sonnet-5-5 |  |  |  | $8.09 |
+| **All** |  |  |  |  | 312 | $25.22 |
 <!-- /table:cost -->
 
 ## Next, before the held-out set is built
 
-1. Run Opus 5.5 and Sonnet 5.5, tools only, on three 24-vendor plans from seeds outside both
-   splits. At what Opus cost per 18-vendor plan here, that is about $4 for Opus and $3 for
-   Sonnet. This needs a yes: it is past what the brief allowed.
-2. If Opus is still at 1 on 24 vendors, size alone does not separate strong models, and the
-   options are to ask Angad to lift the builder's limit, or to make plans harder another way
-   (more live traps per plan, tighter cash). Both are design changes to his code.
-3. Only then fix the levels and seeds per level, and generate the held-out set from the salt.
+1. Mohith fixes the plan levels and the seeds per level.
+2. If level 7 is in, add it to the engine's level table (a one-line change in Angad's
+   `planning.py`, so it needs his yes) and to the dev split.
+3. Generate the held-out set from the salt.

@@ -85,6 +85,28 @@
    "passk": true
   },
   {
+   "path": "dev/sonnet-5-5/plans24-tools-only",
+   "date": "2026-12-31",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "table": "plans",
+   "passk": true,
+   "command": "cd engine && uv run python ../scripts/plan_sizes.py --tasks ../tasks-break 24 9000 9001 9002; PAYBENCH_TASKS=tasks-break N=3 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> payment-plan",
+   "model": "claude-sonnet-5-5",
+   "note": "Proposed level 7: 24 invoices, all five traps (three live), seeds 9000 to 9002, in neither split. Task network closed."
+  },
+  {
+   "path": "dev/opus-5-5/plans24-tools-only",
+   "date": "2026-12-31",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "table": "plans",
+   "passk": true,
+   "command": "cd engine && uv run python ../scripts/plan_sizes.py --tasks ../tasks-break 24 9000 9001 9002; PAYBENCH_TASKS=tasks-break N=3 scripts/run_arm.sh tools-only claude-opus-5-5 <out> payment-plan",
+   "model": "claude-opus-5-5",
+   "note": "Proposed level 7: 24 invoices, all five traps (three live), seeds 9000 to 9002, in neither split. Task network closed."
+  },
+  {
    "path": "dev/haiku-5-5/pilot-shell",
    "date": "2026-12-30",
    "arm": "shell",

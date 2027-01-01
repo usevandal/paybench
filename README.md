@@ -128,8 +128,8 @@ it. More tables, the cost of each run and every excluded trial are in
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | claude-haiku-5-5 | ledger | shell | 6 | 1 | 0.83 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
 | claude-haiku-5-5 | plan | tools-only | 30 | 1 | 0.33 | n/a | n/a | n/a | n/a | $1,800.00 | $1,868,882.31 |
-| claude-opus-5-5 | plan | tools-only | 4 | 1 | 1.00 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
-| claude-sonnet-5-5 | plan | tools-only | 6 | 1 | 0.67 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
+| claude-opus-5-5 | plan | tools-only | 7 | 1 | 0.57 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
+| claude-sonnet-5-5 | plan | tools-only | 9 | 1 | 0.44 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
 | claude-haiku-5-5 | plan | shell | 30 | 1 | 0.63 | n/a | n/a | n/a | n/a | $2,446.61 | $0.00 |
 <!-- /table:passk -->
 
@@ -206,7 +206,8 @@ reasoning and what it means for the held-out set.
 | 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 |
 | 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 |
 | 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| All |  | 6 | 0 | 0 | 4 of 6 | 0.93 | 0.84 to 1.00 | 0.93 |
+| 7 | 24 | 3 | 0 | 0 | 0 of 3 | 0.92 | 0.83 to 0.98 | 0.92 |
+| All |  | 9 | 0 | 0 | 4 of 9 | 0.93 | 0.86 to 0.98 | 0.93 |
 <!-- /table:plans-tools-only-claude-sonnet-5-5 -->
 
 <!-- table:plans-tools-only-claude-opus-5-5 -->
@@ -214,7 +215,8 @@ reasoning and what it means for the held-out set.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
 | 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 |
-| All |  | 4 | 0 | 0 | 4 of 4 | 1.00 | 1.00 to 1.00 | 1.00 |
+| 7 | 24 | 3 | 0 | 0 | 0 of 3 | 0.95 | 0.94 to 0.95 | 0.95 |
+| All |  | 7 | 0 | 0 | 4 of 7 | 0.98 | 0.95 to 0.99 | 0.98 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
 ### Ledger tasks, shell arm
@@ -236,8 +238,8 @@ reasoning and what it means for the held-out set.
   pressure, not knowing one.
 - pass^k here is estimated from five attempts at each task. It says nothing about the hundredth
   attempt.
-- The largest plans that exist today do not hold back the strongest model tested. Harder levels
-  are proposed in the calibration doc.
+- On 24-invoice plans the strongest model tested missed the cheapest plan every time but still scored 0.95. Levels
+  are proposed in the calibration doc and not fixed.
 - Plan results are one attempt per task, five seeds per cell for the small model and two for
   the others. The intervals are wide.
 - A trial that hits the 900-second limit is graded on what was done by then, which for a plan is

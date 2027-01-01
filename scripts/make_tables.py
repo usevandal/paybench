@@ -17,7 +17,8 @@ whatever was done by then, which for a plan is a score of 0. A trial that broke 
 
 pass^k is the chance that k attempts at the same task are all right. For a task with n
 attempts of which c passed it is C(c, k) / C(n, k), averaged over tasks with at least k
-attempts. pass^1 is the plain pass rate. Runs marked `"passk": true` in runs.json feed it.
+attempts. pass^1 is the plain pass rate. Plans on seeds from 9000 up are the proposed level 7 (24
+invoices), on seeds in neither split. Runs marked `"passk": true` in runs.json feed it.
 """
 
 import csv
@@ -61,7 +62,7 @@ def load(run: dict) -> list[dict]:
         rows.append({
             "run": run["path"], "model": run["model"], "arm": run.get("arm") or "", "trial": r["trial_name"],
             "task": task, "track": "plan" if plan else "ledger" if len(parts) == 1 else "trap",
-            "level": int(parts[3]) // 100 if plan else "", "invoices": int(parts[1]) if plan else "",
+            "level": (int(parts[3]) // 100 if int(parts[3]) < 700 else 7) if plan else "", "invoices": int(parts[1]) if plan else "",
             "seed": int(parts[3]) % 100 if plan else int(parts[2]) if len(parts) == 3 else "",
             "family": "" if plan or len(parts) != 3 else parts[0], "twin": "" if plan or len(parts) != 3 else parts[1],
             "score": "" if error else g["score"], "passed": "" if error else int(g["passed"]),
