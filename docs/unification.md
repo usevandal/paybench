@@ -24,7 +24,8 @@ it. It is kept as written, as the record of what was decided and why. What happe
   arms, and the isolation probe checks it.
 - **The held-out split is implemented** as described under Seeds, in
   `scripts/sync_tasks.py --heldout`, with a check that nothing made from the salt is committed.
-  The salt itself has not been created yet, so no held-out task exists.
+  The salt exists (outside the repo) and the set was built on 2027-01-01: 115 tasks, pinned by
+  hash in `results/heldout.json`. No model has been run on it.
 - **Not done:** `mix` days have no task folders. Cloud backends are unsupported, since a task
   folder builds from the repo's `engine/`.
 

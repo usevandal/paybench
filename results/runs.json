@@ -138,7 +138,22 @@
    "passk": true,
    "command": "N=5 ATTEMPTS=5 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> t-13c12333 t-ca7a3514 t-24ccc536 t-565d0d6a t-95ed1ea0",
    "model": "claude-sonnet-5-5",
-   "note": "Level 7 (24 invoices) on the public dev seeds 700 to 704, five attempts at each plan, for pass^k on valid plans and on cheapest plans (decision 38)."
+   "note": "Level 7 (24 invoices) on the public dev seeds 700 to 704, five attempts at each plan, for pass^k on valid plans and on cheapest plans (decision 38).",
+   "superseded_tasks": {
+    "plan/24/tiers_ok.credits_bad.overpaid_bad.split_ok.swap_bad/700": "Run again under the turn and output-token budget (plans-level7-seed700-budget-k5). All five attempts here ran out of the 900 seconds after losing a turn to the 64,000-token cap."
+   }
+  },
+  {
+   "path": "dev/sonnet-5-5/plans-level7-seed700-budget-k5",
+   "date": "2027-01-01",
+   "arm": "tools-only",
+   "agent": "paybench 3.0.0",
+   "table": "plans",
+   "passk": true,
+   "command": "N=5 ATTEMPTS=5 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> t-13c12333",
+   "model": "claude-sonnet-5-5",
+   "limit": "budget",
+   "note": "Decision 48: the one plan Sonnet timed out on five times, run again under the budget of 40 turns and 200,000 output tokens, with a 3,600-second wall clock as a safety net."
   },
   {
    "path": "dev/opus-5-5/plans-level7-tools-only",

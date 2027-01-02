@@ -228,3 +228,21 @@ def test_no_task_says_its_network_is_public():
     for toml in (ROOT / "tasks").glob("t-*/task.toml"):
         assert "network_mode" not in toml.read_text().split("[environment]")[1], toml
         assert "internal: true" in (toml.parent / "environment" / "docker-compose.yaml").read_text()
+
+
+def test_superseded_tasks_were_run_again_under_the_budget_and_feed_no_table():
+    import csv
+
+    runs = json.loads((ROOT / "results" / "runs.json").read_text())["runs"]
+    rows = list(csv.DictReader((ROOT / "results" / "trials.csv").open()))
+    budget = {r["path"] for r in runs if r.get("limit") == "budget"}
+    seen = 0
+    for run in runs:
+        for task, why in (run.get("superseded_tasks") or {}).items():
+            old = [r for r in rows if r["run"] == run["path"] and r["task"] == task]
+            again = [r for r in rows if r["run"] in budget and r["task"] == task and r["model"] == run["model"]]
+            assert old and why and all(r["superseded"] == why for r in old), task
+            assert len(again) >= len(old), "a superseded task needs as many attempts under the budget"
+            seen += len(old)
+    assert seen == sum(bool(r["superseded"]) for r in rows) > 0
+    assert all(r["limit"] in ("", "budget") for r in rows)

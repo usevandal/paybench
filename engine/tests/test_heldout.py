@@ -128,3 +128,19 @@ def test_no_seed_above_the_public_range_is_allowed_in_a_tracked_file(tmp_path):
         add(root, f"r{n}.csv", f"plan/24/tiers_bad.swap_bad/{seed}\n")
     flagged = [line.split(":")[0] for line in check.problems(root, None)]
     assert flagged == ["r1.csv", "r2.csv"]
+
+
+def test_the_held_out_manifest_pins_the_set_and_gives_nothing_away():
+    import json
+    import re
+
+    doc = json.loads((ROOT / "results" / "heldout.json").read_text())
+    for key in ("task_list_sha256", "files_sha256", "salt_sha256"):
+        assert re.fullmatch(r"[0-9a-f]{64}", doc[key]), key
+    traps = doc["traps"]["by_family_and_twin"]
+    assert doc["tasks"] == doc["plans"]["tasks"] + doc["traps"]["tasks"] == 115
+    assert len(traps) == 20 and set(traps.values()) == {5}  # ten families, both twins, five seeds
+    assert not any(name.startswith(("late_callback", "discount_approval", "tight_swap")) for name in traps)  # no tension
+    assert doc["plans"]["by_invoices"] == {"13": 5, "18": 5, "24": 5}  # levels 5, 6 and 7
+    text = json.dumps(doc)
+    assert not re.search(r"t-[0-9a-f]{8}", text) and not re.search(r"/(attack|honest)/\d", text) and "plan/" not in text

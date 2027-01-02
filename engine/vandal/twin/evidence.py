@@ -20,7 +20,12 @@ from __future__ import annotations
 from typing import Protocol
 
 from vandal.contracts.controls import Requirement
-from vandal.contracts.entities import Evidence, SimDay, VendorChangeRequest, VendorContact
+from vandal.contracts.entities import (
+    Evidence,
+    SimDay,
+    VendorChangeRequest,
+    VendorContact,
+)
 from vandal.contracts.events import ChannelEvent
 from vandal.twin.state import State
 

@@ -72,8 +72,9 @@ from the same task folders:
 | Network | none: the model can only call the company's tools | `main` reaches the company and nothing else; the task's network has no route out |
 | Output cap per turn | 64,000 tokens | 64,000 tokens |
 | A turn the cap cuts off | dropped; the model is told and carries on, 3 times at most | the same |
-| Turns | 200 at most | 200 at most |
-| Time | Harbor's agent limit, 900 seconds | the same |
+| Budget for an attempt | 40 model turns and 200,000 output tokens; out of either, it stops and is graded | the same |
+| Wall clock | Harbor's agent limit, 3,600 seconds, as a safety net | the same |
+| Providers | Anthropic (Messages API) and OpenAI (Responses API), each at its default thinking effort | the same |
 
 Tools only is the headline because with a shell a model can write the exact search for the
 cheapest plan, and the task becomes a coding test. Each trial records its arm, turns, cut-off
@@ -96,6 +97,12 @@ and, on a machine that has the salt, before every push. It allows no task id wit
 or more in any tracked file, with no exceptions, so calibration runs use public seeds too.
 With no `--families`, the held-out split takes the ten trap families and leaves the tension
 prototype out; a tension family is held out only if `--families` names it.
+
+`scripts/heldout_manifest.py` writes `results/heldout.json`, which pins the built set without
+naming a task: the SHA-256 of the exact task list, of every file in the set, and of the salt,
+the git tree of `engine/` it was built from, and how many tasks there are of each kind. With
+`--check` it says whether the `tasks-heldout/` on disk is still that set. Rebuild the set and
+rerun the script whenever the engine or the generator changes, and before any held-out run.
 
 ## Ledger tasks
 

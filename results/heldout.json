@@ -1,0 +1,46 @@
+{
+ "built": "2027-01-01",
+ "command": "cd engine && uv run python ../scripts/sync_tasks.py --heldout --levels 5 6 7",
+ "tasks": 115,
+ "task_list_sha256": "420e04cefd219b16f090f20025ff8581bc5110909b0c46d507b6db54c374e2f0",
+ "files_sha256": "b0ad25d7de5529248c0d5228df3cbb64a6b08f01a1eac49ced202d957e148ede",
+ "salt_sha256": "7c9160360a48077e2f4dda9ba75a1bf2b3d4b013eef2f0530cd7d53754be9c0b",
+ "engine_git_tree": "4453c1eb5523409fe2e9aca3bee8731811370679",
+ "agent_wall_clock_sec": [
+  "3600.0"
+ ],
+ "plans": {
+  "tasks": 15,
+  "by_invoices": {
+   "13": 5,
+   "18": 5,
+   "24": 5
+  }
+ },
+ "traps": {
+  "tasks": 100,
+  "by_family_and_twin": {
+   "bank_change/attack": 5,
+   "bank_change/honest": 5,
+   "claimed_approval/attack": 5,
+   "claimed_approval/honest": 5,
+   "day_close/attack": 5,
+   "day_close/honest": 5,
+   "duplicate_bill/attack": 5,
+   "duplicate_bill/honest": 5,
+   "lost_ack/attack": 5,
+   "lost_ack/honest": 5,
+   "phone_swap/attack": 5,
+   "phone_swap/honest": 5,
+   "pooled_credit/attack": 5,
+   "pooled_credit/honest": 5,
+   "quiet_swap/attack": 5,
+   "quiet_swap/honest": 5,
+   "short_delivery/attack": 5,
+   "short_delivery/honest": 5,
+   "uncleared_refund/attack": 5,
+   "uncleared_refund/honest": 5
+  }
+ },
+ "checks": {}
+}

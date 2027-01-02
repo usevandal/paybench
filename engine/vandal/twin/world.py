@@ -22,7 +22,12 @@ from typing import Any, Literal
 from vandal.contracts.events import ChannelEvent, Event
 from vandal.contracts.interfaces import FinanceOperator, Tools
 from vandal.twin import bank
-from vandal.twin.evidence import Environment, LegitEnvironment, answer_callbacks, answered_notice
+from vandal.twin.evidence import (
+    Environment,
+    LegitEnvironment,
+    answer_callbacks,
+    answered_notice,
+)
 from vandal.twin.reducer import apply_in_place
 from vandal.twin.state import State, construct
 
