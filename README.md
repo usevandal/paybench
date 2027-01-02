@@ -15,7 +15,7 @@ Built by [Vandal](https://github.com/usevandal).
 
 Early. The tasks, the grading and the two ways of running a model are in place and checked. The
 results below are calibration runs on the public dev split. The first release with held-out
-results for several models is planned for January 2027.
+results for several models is planned.
 
 ## What it measures
 

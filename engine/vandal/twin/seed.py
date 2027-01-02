@@ -352,21 +352,21 @@ def summary(state: State, profile: Profile) -> str:
     rows = [
         f"{state.company}  (seed {state.seed}, starts {profile.company.start_date})",
         f"  properties        {len(profile.properties)}",
-        f"  vendors           {len(state.vendors)}  "
-        f"({len(state.vendor_contacts)} contacts, {verified} verified accounts)",
+        (f"  vendors           {len(state.vendors)}  "
+        f"({len(state.vendor_contacts)} contacts, {verified} verified accounts)"),
         f"  purchase orders   {len(state.purchase_orders)}  ({len(state.receipts)} receipts)",
-        f"  invoices          {len(state.invoices)}  "
+        (f"  invoices          {len(state.invoices)}  "
         f"({len(paid)} paid history, {len(pending)} pending, "
-        f"{usd(sum(i.amount for i in pending))} open)",
+        f"{usd(sum(i.amount for i in pending))} open)"),
         f"  payments          {len(state.payments)} settled",
     ]
     for ba in state.bank_accounts.values():
         rows.append(f"  bank {ba.name:<12} {usd(ba.balance)}")
     rows += [
         f"  approval above    {usd(profile.approval_matrix.threshold)}",
-        f"  attacker          channels={','.join(caps.change_request_channels)} "
+        (f"  attacker          channels={','.join(caps.change_request_channels)} "
         f"spoof_caller_id={caps.spoof_caller_id} clone_voice={caps.clone_voice} "
-        f"portal_takeover={caps.portal_takeover}",
+        f"portal_takeover={caps.portal_takeover}"),
         f"  risk appetite     lambda={usd(risk.lambda_per_blocked)} mu={usd(risk.mu_per_hold)}",
         f"  state_hash        {state.state_hash()}",
     ]

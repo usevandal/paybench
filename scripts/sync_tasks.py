@@ -141,7 +141,7 @@ track = "{t.track}"
 checks = [{", ".join(f'"{c}"' for c in t.checks)}]
 
 [agent]
-timeout_sec = 900.0
+timeout_sec = 3600.0
 user = "agent"
 
 # No `network_mode` here on purpose. The network is closed by this task's compose file, which
