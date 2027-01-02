@@ -73,10 +73,8 @@ def runs(pairs: list[str]) -> dict:
             continue
         scores = Counter()
         trials = 0
-        for result in Path(where).rglob("result.json"):
+        for result in Path(where).glob("*/t-*/result.json"):  # one a trial; the job's own summary is a level up
             grade = result.parent / "artifacts" / "out" / "grade.json"
-            if "__" not in result.parent.name:
-                continue  # the job's own summary
             trials += 1
             scores[str(json.loads(grade.read_text())["score"]) if grade.exists() else "no grade"] += 1
         out[name] = {"trials": trials, "scores": dict(sorted(scores.items()))}

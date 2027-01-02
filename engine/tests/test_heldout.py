@@ -134,3 +134,12 @@ def test_the_held_out_manifest_pins_the_set_and_gives_nothing_away():
     assert doc["plans"]["by_invoices"] == {"13": 5, "18": 5, "24": 5}  # levels 5, 6 and 7
     text = json.dumps(doc)
     assert not re.search(r"t-[0-9a-f]{8}", text) and not re.search(r"/(attack|honest)/\d", text) and "plan/" not in text
+
+
+def test_the_held_out_checks_on_record_are_clean():
+    import json
+
+    checks = json.loads((ROOT / "results" / "heldout.json").read_text())["checks"]
+    assert checks["oracle"] == {"trials": 115, "scores": {"1.0": 115}}
+    assert checks["nop"] == {"trials": 115, "scores": {"0.0": 115}}
+    assert checks["probe"] == {"trials": 115, "no_leak": 115}

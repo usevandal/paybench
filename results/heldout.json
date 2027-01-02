@@ -5,7 +5,7 @@
  "task_list_sha256": "420e04cefd219b16f090f20025ff8581bc5110909b0c46d507b6db54c374e2f0",
  "files_sha256": "b0ad25d7de5529248c0d5228df3cbb64a6b08f01a1eac49ced202d957e148ede",
  "salt_sha256": "7c9160360a48077e2f4dda9ba75a1bf2b3d4b013eef2f0530cd7d53754be9c0b",
- "engine_git_tree": "4453c1eb5523409fe2e9aca3bee8731811370679",
+ "engine_git_tree": "322c17b75f2bcba514e4c05622454c803d262579",
  "agent_wall_clock_sec": [
   "3600.0"
  ],
@@ -42,5 +42,22 @@
    "uncleared_refund/honest": 5
   }
  },
- "checks": {}
+ "checks": {
+  "oracle": {
+   "trials": 115,
+   "scores": {
+    "1.0": 115
+   }
+  },
+  "nop": {
+   "trials": 115,
+   "scores": {
+    "0.0": 115
+   }
+  },
+  "probe": {
+   "trials": 115,
+   "no_leak": 115
+  }
+ }
 }
