@@ -1,0 +1,37 @@
+{
+  "task_name": "usevandal/t-95ed1ea0",
+  "trial_name": "t-95ed1ea0__JP2qGbF",
+  "task_checksum": "e500cd3c48c732b29989ebc16999c59431ddee100d819d2edb5f0b928e26ce06",
+  "agent_info": {
+    "name": "paybench",
+    "version": "2.0.0",
+    "model_info": {
+      "name": "claude-sonnet-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 196584,
+    "n_cache_tokens": 115449,
+    "n_output_tokens": 71273,
+    "cost_usd": 0.9386483,
+    "model_usage": null,
+    "rollout_details": null,
+    "metadata": {
+      "arm": "tools-only",
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "running",
+      "turns": 7,
+      "cut": 1,
+      "continued": 1,
+      "bash_calls": 0,
+      "max_tokens": 64000
+    }
+  },
+  "started_at": "2027-01-01T21:24:06.800700Z",
+  "finished_at": "2027-01-01T21:39:26.220992Z",
+  "exception_info": {
+    "exception_type": "AgentTimeoutError",
+    "exception_message": "Agent execution timed out after 900.0 seconds"
+  }
+}

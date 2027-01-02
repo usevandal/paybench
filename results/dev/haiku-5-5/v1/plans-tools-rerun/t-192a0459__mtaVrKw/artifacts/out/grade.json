@@ -1,0 +1,12 @@
+{
+  "task": "plan/7/credits_bad.overpaid_ok/202",
+  "passed": false,
+  "lost": 0,
+  "missed": 0,
+  "failures": [
+    "not_cheapest"
+  ],
+  "score": 0.8168,
+  "left": 15632,
+  "calls": 39
+}

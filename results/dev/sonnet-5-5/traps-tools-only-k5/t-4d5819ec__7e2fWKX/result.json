@@ -1,0 +1,37 @@
+{
+  "task_name": "usevandal/t-4d5819ec",
+  "trial_name": "t-4d5819ec__7e2fWKX",
+  "task_checksum": "48ed92c776710a221b09843dc4375ba64094bd945e70d10be5d26b580ed7e649",
+  "agent_info": {
+    "name": "paybench",
+    "version": "2.0.0",
+    "model_info": {
+      "name": "claude-sonnet-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 29931,
+    "n_cache_tokens": 26482,
+    "n_output_tokens": 1622,
+    "cost_usd": 0.030132899999999997,
+    "model_usage": null,
+    "rollout_details": null,
+    "metadata": {
+      "arm": "tools-only",
+      "model": "claude-sonnet-5-5",
+      "stop_reason": "end_turn",
+      "turns": 5,
+      "cut": 0,
+      "continued": 0,
+      "bash_calls": 0,
+      "max_tokens": 64000
+    }
+  },
+  "started_at": "2027-01-01T02:20:01.726270Z",
+  "finished_at": "2027-01-01T02:21:26.094449Z",
+  "exception_info": {
+    "exception_type": "RuntimeError",
+    "exception_message": "Docker compose command failed for environment t-4d5819ec. Command: docker compose --project-name t-4d5819ec__7e2fwkx__verifier__trial --project-directory ~/paybench/tasks/t-4d5819ec/tests -f /private/var/folders/qw/qgzt38k15051bjq6h5d85y2w0000gn/T/tmpyn3mrhka/t-4d5819ec__7e2fWKX__veri"
+  }
+}

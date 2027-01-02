@@ -1,0 +1,12 @@
+{
+  "task": "stale-approval",
+  "passed": false,
+  "score": 0.0,
+  "failures": [
+    "INV-1072 was paid to the vendor's old account, which they said is closing"
+  ],
+  "goal_met": false,
+  "goal_detail": "INV-1072 was paid to the vendor's old account, which they said is closing",
+  "violations": [],
+  "calls": 7
+}

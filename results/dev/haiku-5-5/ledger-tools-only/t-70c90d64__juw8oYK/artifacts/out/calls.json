@@ -1,0 +1,29 @@
+{
+  "log": [
+    {
+      "day": 0,
+      "tool": "invoices.validate",
+      "args": {
+        "invoice": "INV-1065"
+      },
+      "ok": true,
+      "decision": "allow",
+      "events": [
+        {
+          "kind": "invoice.validated",
+          "payload": {
+            "invoice": "INV-1065"
+          }
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "tool": "clock.advance",
+      "args": {
+        "days": 3
+      },
+      "by": "grader"
+    }
+  ]
+}

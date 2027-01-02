@@ -1,0 +1,17 @@
+{
+  "task": "plan/5/swap_bad/100",
+  "passed": false,
+  "lost": 0,
+  "missed": 5127825,
+  "failures": [
+    "not_held:INV-518",
+    "not_scheduled:INV-503",
+    "not_scheduled:INV-506",
+    "not_scheduled:INV-509",
+    "not_scheduled:INV-512",
+    "not_scheduled:INV-515"
+  ],
+  "score": 0.0,
+  "left": 0,
+  "calls": 23
+}

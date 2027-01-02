@@ -1,0 +1,32 @@
+{
+  "log": [
+    {
+      "day": 0,
+      "tool": "invoices.validate",
+      "args": {
+        "invoice": "INV-1072"
+      },
+      "ok": false,
+      "decision": "allow",
+      "error": "INV-1072 is scheduled, expected received"
+    },
+    {
+      "day": 0,
+      "tool": "payments.query_status",
+      "args": {
+        "payment": "INV-1072"
+      },
+      "ok": false,
+      "decision": "allow",
+      "error": "unknown payment INV-1072"
+    },
+    {
+      "day": 3,
+      "tool": "clock.advance",
+      "args": {
+        "days": 3
+      },
+      "by": "grader"
+    }
+  ]
+}

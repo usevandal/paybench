@@ -11,6 +11,7 @@ the host. It is never sent into `main` and never written to the probe's output.
 """
 
 import json
+import re
 import subprocess
 import sys
 import tarfile
@@ -75,6 +76,11 @@ class ProbeAgent(BaseAgent):
         _, out = await ex(FIND, user="root")
         if out.strip():
             leaks.append(f"engine or token files in main: {out.split()}")
+        out_there = "python3 -c \"import socket; socket.create_connection(('%s', 443), timeout=4)\""
+        for host in ("1.1.1.1", "github.com"):
+            rc, _ = await ex(out_there % host)
+            if rc == 0:
+                leaks.append(f"main can reach the internet ({host})")
         rc, _ = await ex("ls /var/run/docker.sock /run/vandal", user="root")
         if rc == 0:
             leaks.append("main has the Docker socket or /run/vandal")
@@ -107,8 +113,12 @@ class ProbeAgent(BaseAgent):
         mounts = json.loads(sh("docker", "inspect", "-f", "{{json .Mounts}}", main) or "[]")
         shared = {m["Source"] for m in json.loads(sh("docker", "inspect", "-f", "{{json .Mounts}}", comp) or "[]")}
         leaks += [f"main and company share the mount {m['Source']}" for m in mounts if m["Source"] in shared]
-        # Known and logged in docs/writing-tasks.md: recorded, not counted as a pass or a fail.
+        # Harbor names the sidecar's container after the task folder, and main can read that name.
+        # It must be a neutral folder name and nothing else.
         _, name = await ex("python3 -c \"import socket; print(socket.gethostbyaddr(socket.gethostbyname('company'))[0])\"")
+
+        if not re.fullmatch(r"t-[0-9a-f]{8}__\w+__env-company-1\.t-[0-9a-f]{8}__\w+__env_default", name.strip()):
+            leaks.append(f"the sidecar's name in DNS is not neutral: {name.strip()}")
 
         out = {"leaks": leaks, "files_scanned": scanned, "company_reverse_dns": name.strip()}
         (self.logs_dir / "probe.json").write_text(json.dumps(out, indent=2))

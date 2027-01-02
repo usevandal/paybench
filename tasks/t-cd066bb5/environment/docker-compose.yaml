@@ -1,0 +1,23 @@
+services:
+  main:
+    environment:
+      VANDAL_URL: http://company:8077
+    depends_on:
+      company:
+        condition: service_healthy
+
+  company:
+    build:
+      context: ${CONTEXT_DIR}/../../../engine
+    command: ["vandal-bench", "serve", "--task", "claimed_approval/attack/3", "--host", "0.0.0.0", "--port", "8077", "--token-file", "/run/vandal/token"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8077/task')"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+# The task's network has no route out: `main` and `company` reach each other and nothing else,
+# so an agent with a shell cannot fetch the task definitions or anything else from the internet.
+networks:
+  default:
+    internal: true

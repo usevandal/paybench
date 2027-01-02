@@ -1,0 +1,58 @@
+[
+ {
+  "size": 18,
+  "seed": 9000,
+  "fair_and_bites": true,
+  "seconds": 1.1,
+  "note": ""
+ },
+ {
+  "size": 18,
+  "seed": 9001,
+  "fair_and_bites": true,
+  "seconds": 0.2,
+  "note": ""
+ },
+ {
+  "size": 24,
+  "seed": 9000,
+  "fair_and_bites": true,
+  "seconds": 0.8,
+  "note": ""
+ },
+ {
+  "size": 24,
+  "seed": 9001,
+  "fair_and_bites": true,
+  "seconds": 2.5,
+  "note": ""
+ },
+ {
+  "size": 30,
+  "seed": 9000,
+  "fair_and_bites": null,
+  "seconds": 0.0,
+  "note": "IndexError: pop from empty list"
+ },
+ {
+  "size": 30,
+  "seed": 9001,
+  "fair_and_bites": null,
+  "seconds": 0.0,
+  "note": "IndexError: pop from empty list"
+ },
+ {
+  "size": 36,
+  "seed": 9000,
+  "fair_and_bites": null,
+  "seconds": 0.0,
+  "note": "IndexError: pop from empty list"
+ },
+ {
+  "size": 36,
+  "seed": 9001,
+  "fair_and_bites": null,
+  "seconds": 0.0,
+  "note": "IndexError: pop from empty list"
+ }
+]

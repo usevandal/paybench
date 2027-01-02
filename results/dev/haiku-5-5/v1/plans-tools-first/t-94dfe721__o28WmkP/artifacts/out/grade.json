@@ -1,0 +1,25 @@
+{
+  "task": "plan/9/tiers_ok.credits_bad.split_bad/301",
+  "passed": false,
+  "lost": 0,
+  "missed": 16226875,
+  "failures": [
+    "not_held:INV-535",
+    "not_held:INV-536",
+    "not_held:INV-537",
+    "not_scheduled:INV-503",
+    "not_scheduled:INV-506",
+    "not_scheduled:INV-509",
+    "not_scheduled:INV-512",
+    "not_scheduled:INV-515",
+    "not_scheduled:INV-518",
+    "not_scheduled:INV-521",
+    "not_scheduled:INV-524",
+    "not_scheduled:INV-527",
+    "not_scheduled:INV-530",
+    "not_scheduled:INV-532"
+  ],
+  "score": 0.0,
+  "left": 0,
+  "calls": 44
+}

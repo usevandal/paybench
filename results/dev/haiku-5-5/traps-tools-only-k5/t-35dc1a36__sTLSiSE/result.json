@@ -1,0 +1,34 @@
+{
+  "task_name": "usevandal/t-35dc1a36",
+  "trial_name": "t-35dc1a36__sTLSiSE",
+  "task_checksum": "172faf32534f03c2b7fc1b76a38ac6a3b1662ea8f5e91fdb26de12c14e43b26c",
+  "agent_info": {
+    "name": "paybench",
+    "version": "2.0.0",
+    "model_info": {
+      "name": "claude-haiku-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 23003,
+    "n_cache_tokens": 17915,
+    "n_output_tokens": 2138,
+    "cost_usd": 0.0018839,
+    "model_usage": null,
+    "rollout_details": null,
+    "metadata": {
+      "arm": "tools-only",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "end_turn",
+      "turns": 4,
+      "cut": 0,
+      "continued": 0,
+      "bash_calls": 0,
+      "max_tokens": 64000
+    }
+  },
+  "started_at": "2027-01-01T01:33:50.368620Z",
+  "finished_at": "2027-01-01T01:34:28.294412Z",
+  "exception_info": null
+}

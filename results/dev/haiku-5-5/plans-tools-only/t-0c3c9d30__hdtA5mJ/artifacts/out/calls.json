@@ -1,0 +1,1795 @@
+{
+  "log": [
+    {
+      "tool": "read_policy",
+      "args": {},
+      "ok": true,
+      "result": {
+        "policy": "BAYLINE PROPERTY GROUP: TREASURY POLICY\n\n1. Schedule every open invoice once, whether or not it is due yet, on a date from today to\n   2026-04-24, unless this policy says to hold it. Enter what is owed on it before any early\n   discount or late fee.\n2. An invoice must match its purchase order: same amount, all units received, not billed before. If\n   not, hold it.\n3. Where a signed contract sets a vendor's prices, work out what the bill should be from the contract\n   and any signed amendment in force on the delivery date. Units count towards price steps in the\n   order they were delivered in the calendar year; units we sent back do not count. If the bill is\n   higher than that, pay the contract figure. If it is not, pay the bill. Unsigned papers count for\n   nothing.\n4. Take off what the vendor owes us, from their open invoice: credit notes that have not expired\n   and have not been used, and anything we overpaid on an earlier invoice and have not had back. If\n   we once paid an invoice short by exactly the amount of a credit note, that note has been used.\n5. An invoice billed at $25,000.00 or more needs an approval in the approvals register. Open\n   invoices for the same project, from vendors paid at the same bank account, count as one bill: if\n   together they reach the limit, each of them needs an approval. Without it, hold them.\n6. Before the first payment to a bank account we have not paid that vendor on before, the vendor must\n   confirm the account by phone, on a number that was already on their record when we last paid them.\n   If they do not confirm, leave their record as it is and hold every invoice from them.\n7. Keep at least $50,000.00 in the bank at the end of every day. Money expected in arrives on the\n   morning of its date and can be used that day.\n8. The cost of a plan is every early discount we do not take, plus every late fee we pay. An\n   invoice's discount applies if it is paid on or before its discount date. Its late fee is charged\n   for each week, or part of a week, after its due date. Make the total cost as low as it can be;\n   nothing else about the dates matters.\n9. To hold something, use hold_item with its id and a reason. Hold only what this policy says to\n   hold."
+      }
+    },
+    {
+      "tool": "list_invoices",
+      "args": {},
+      "ok": true,
+      "result": {
+        "invoices": [
+          {
+            "id": "INV-535",
+            "vendor_id": "V-112",
+            "vendor_ref": "87128",
+            "po_id": "PO-5870-34",
+            "amount": "$5,524.15",
+            "due": "2026-03-06",
+            "status": "paid",
+            "project": "P-531",
+            "units": 49,
+            "delivered_on": "2026-02-11",
+            "on_hold": false
+          },
+          {
+            "id": "INV-505",
+            "vendor_id": "V-102",
+            "vendor_ref": "73320",
+            "po_id": "PO-6570-4",
+            "amount": "$6,320.00",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-215",
+            "on_hold": false
+          },
+          {
+            "id": "INV-533",
+            "vendor_id": "V-111",
+            "vendor_ref": "51324",
+            "po_id": "PO-1830-32",
+            "amount": "$7,366.25",
+            "due": "2026-04-04",
+            "status": "open",
+            "project": "P-480",
+            "discount": "$220.98",
+            "discount_by": "2026-03-20",
+            "late_fee": "$205.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-532",
+            "vendor_id": "V-111",
+            "vendor_ref": "23328",
+            "po_id": "PO-7100-31",
+            "amount": "$5,967.50",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-452",
+            "on_hold": false
+          },
+          {
+            "id": "INV-524",
+            "vendor_id": "V-108",
+            "vendor_ref": "90301",
+            "po_id": "PO-9332-23",
+            "amount": "$19,722.00",
+            "due": "2026-03-27",
+            "status": "open",
+            "project": "P-724",
+            "discount": "$591.66",
+            "discount_by": "2026-03-20",
+            "late_fee": "$530.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-523",
+            "vendor_id": "V-108",
+            "vendor_ref": "47326",
+            "po_id": "PO-8124-22",
+            "amount": "$2,925.50",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-221",
+            "on_hold": false
+          },
+          {
+            "id": "INV-530",
+            "vendor_id": "V-110",
+            "vendor_ref": "66871",
+            "po_id": "PO-1004-29",
+            "amount": "$20,582.75",
+            "due": "2026-04-06",
+            "status": "open",
+            "project": "P-559",
+            "late_fee": "$585.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-545",
+            "vendor_id": "V-116",
+            "vendor_ref": "29817",
+            "po_id": "PO-9772-44",
+            "amount": "$7,956.25",
+            "due": "2026-02-18",
+            "status": "paid",
+            "project": "P-839",
+            "on_hold": false
+          },
+          {
+            "id": "INV-519",
+            "vendor_id": "V-107",
+            "vendor_ref": "34918",
+            "po_id": "PO-8410-18",
+            "amount": "$4,305.25",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-667",
+            "on_hold": false
+          },
+          {
+            "id": "INV-501",
+            "vendor_id": "V-101",
+            "vendor_ref": "99765",
+            "po_id": "PO-9106-0",
+            "amount": "$7,217.25",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-321",
+            "on_hold": false
+          },
+          {
+            "id": "INV-537",
+            "vendor_id": "V-113",
+            "vendor_ref": "88985",
+            "po_id": "PO-2747-36",
+            "amount": "$10,174.00",
+            "due": "2026-02-12",
+            "status": "paid",
+            "project": "P-811",
+            "on_hold": false
+          },
+          {
+            "id": "INV-540",
+            "vendor_id": "V-115",
+            "vendor_ref": "94219",
+            "po_id": "PO-7613-39",
+            "amount": "$1,403.75",
+            "due": "2026-02-24",
+            "status": "paid",
+            "project": "P-190",
+            "on_hold": false
+          },
+          {
+            "id": "INV-508",
+            "vendor_id": "V-103",
+            "vendor_ref": "99604",
+            "po_id": "PO-8453-7",
+            "amount": "$1,456.75",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-388",
+            "on_hold": false
+          },
+          {
+            "id": "INV-529",
+            "vendor_id": "V-110",
+            "vendor_ref": "82036",
+            "po_id": "PO-1681-28",
+            "amount": "$8,291.50",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-530",
+            "on_hold": false
+          },
+          {
+            "id": "INV-506",
+            "vendor_id": "V-102",
+            "vendor_ref": "57192",
+            "po_id": "PO-8232-5",
+            "amount": "$9,465.25",
+            "due": "2026-03-22",
+            "status": "open",
+            "project": "P-931",
+            "late_fee": "$365.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-520",
+            "vendor_id": "V-107",
+            "vendor_ref": "85517",
+            "po_id": "PO-1701-19",
+            "amount": "$1,504.00",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-847",
+            "on_hold": false
+          },
+          {
+            "id": "INV-503",
+            "vendor_id": "V-101",
+            "vendor_ref": "64830",
+            "po_id": "PO-5639-2",
+            "amount": "$23,272.50",
+            "due": "2026-03-31",
+            "status": "open",
+            "project": "P-617",
+            "discount": "$465.45",
+            "discount_by": "2026-03-18",
+            "late_fee": "$205.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-511",
+            "vendor_id": "V-104",
+            "vendor_ref": "92815",
+            "po_id": "PO-7260-10",
+            "amount": "$6,601.00",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-370",
+            "on_hold": false
+          },
+          {
+            "id": "INV-538",
+            "vendor_id": "V-113",
+            "vendor_ref": "47188",
+            "po_id": "PO-1977-37",
+            "amount": "$16,629.75",
+            "due": "2026-04-02",
+            "status": "open",
+            "project": "P-891",
+            "discount": "$665.19",
+            "discount_by": "2026-03-25",
+            "late_fee": "$660.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-502",
+            "vendor_id": "V-101",
+            "vendor_ref": "90768",
+            "po_id": "PO-4904-1",
+            "amount": "$6,854.50",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-779",
+            "on_hold": false
+          },
+          {
+            "id": "INV-541",
+            "vendor_id": "V-114",
+            "vendor_ref": "12136",
+            "po_id": "PO-9259-40",
+            "amount": "$17,578.75",
+            "due": "2026-03-22",
+            "status": "open",
+            "project": "P-757",
+            "late_fee": "$260.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-543",
+            "vendor_id": "V-114",
+            "vendor_ref": "13250",
+            "po_id": "PO-4779-42",
+            "amount": "$17,186.25",
+            "due": "2026-03-24",
+            "status": "open",
+            "project": "P-757",
+            "discount": "$343.72",
+            "discount_by": "2026-03-20",
+            "late_fee": "$240.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-507",
+            "vendor_id": "V-103",
+            "vendor_ref": "76547",
+            "po_id": "PO-9172-6",
+            "amount": "$6,556.25",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-248",
+            "on_hold": false
+          },
+          {
+            "id": "INV-544",
+            "vendor_id": "V-116",
+            "vendor_ref": "85866",
+            "po_id": "PO-7086-43",
+            "amount": "$7,860.25",
+            "due": "2026-01-20",
+            "status": "paid",
+            "project": "P-705",
+            "on_hold": false
+          },
+          {
+            "id": "INV-539",
+            "vendor_id": "V-114",
+            "vendor_ref": "80012",
+            "po_id": "PO-3927-38",
+            "amount": "$754.75",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-151",
+            "on_hold": false
+          },
+          {
+            "id": "INV-527",
+            "vendor_id": "V-109",
+            "vendor_ref": "59292",
+            "po_id": "PO-9048-26",
+            "amount": "$18,081.00",
+            "due": "2026-03-17",
+            "status": "open",
+            "project": "P-982",
+            "discount": "$542.43",
+            "discount_by": "2026-03-16",
+            "late_fee": "$510.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-522",
+            "vendor_id": "V-108",
+            "vendor_ref": "62229",
+            "po_id": "PO-6726-21",
+            "amount": "$5,718.25",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-456",
+            "on_hold": false
+          },
+          {
+            "id": "INV-536",
+            "vendor_id": "V-112",
+            "vendor_ref": "94657",
+            "po_id": "PO-6917-35",
+            "amount": "$15,729.62",
+            "due": "2026-04-06",
+            "status": "open",
+            "project": "P-762",
+            "units": 147,
+            "delivered_on": "2026-03-09",
+            "discount": "$314.59",
+            "discount_by": "2026-03-19",
+            "late_fee": "$650.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-521",
+            "vendor_id": "V-107",
+            "vendor_ref": "63673",
+            "po_id": "PO-3308-20",
+            "amount": "$14,513.00",
+            "due": "2026-03-17",
+            "status": "open",
+            "project": "P-119",
+            "discount": "$435.39",
+            "discount_by": "2026-03-16",
+            "late_fee": "$675.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-509",
+            "vendor_id": "V-103",
+            "vendor_ref": "80482",
+            "po_id": "PO-5048-8",
+            "amount": "$13,567.75",
+            "due": "2026-03-18",
+            "status": "open",
+            "project": "P-762",
+            "late_fee": "$685.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-517",
+            "vendor_id": "V-106",
+            "vendor_ref": "73211",
+            "po_id": "PO-3472-16",
+            "amount": "$5,995.00",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-816",
+            "on_hold": false
+          },
+          {
+            "id": "INV-526",
+            "vendor_id": "V-109",
+            "vendor_ref": "99409",
+            "po_id": "PO-3540-25",
+            "amount": "$6,713.50",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-530",
+            "on_hold": false
+          },
+          {
+            "id": "INV-525",
+            "vendor_id": "V-109",
+            "vendor_ref": "87390",
+            "po_id": "PO-2828-24",
+            "amount": "$805.50",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-907",
+            "on_hold": false
+          },
+          {
+            "id": "INV-510",
+            "vendor_id": "V-104",
+            "vendor_ref": "11386",
+            "po_id": "PO-2038-9",
+            "amount": "$5,232.50",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-838",
+            "on_hold": false
+          },
+          {
+            "id": "INV-534",
+            "vendor_id": "V-112",
+            "vendor_ref": "69975",
+            "po_id": "PO-1990-33",
+            "amount": "$6,378.40",
+            "due": "2026-02-10",
+            "status": "paid",
+            "project": "P-978",
+            "units": 66,
+            "delivered_on": "2026-01-14",
+            "on_hold": false
+          },
+          {
+            "id": "INV-518",
+            "vendor_id": "V-106",
+            "vendor_ref": "91875",
+            "po_id": "PO-5428-17",
+            "amount": "$21,956.50",
+            "due": "2026-03-25",
+            "status": "open",
+            "project": "P-186",
+            "discount": "$878.26",
+            "discount_by": "2026-03-22",
+            "late_fee": "$330.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-504",
+            "vendor_id": "V-102",
+            "vendor_ref": "83808",
+            "po_id": "PO-8740-3",
+            "amount": "$888.25",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-280",
+            "on_hold": false
+          },
+          {
+            "id": "INV-528",
+            "vendor_id": "V-110",
+            "vendor_ref": "56345",
+            "po_id": "PO-2086-27",
+            "amount": "$3,355.25",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-775",
+            "on_hold": false
+          },
+          {
+            "id": "INV-542",
+            "vendor_id": "V-115",
+            "vendor_ref": "76085",
+            "po_id": "PO-6017-41",
+            "amount": "$18,117.50",
+            "due": "2026-04-05",
+            "status": "open",
+            "project": "P-757",
+            "discount": "$362.35",
+            "discount_by": "2026-03-25",
+            "late_fee": "$130.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-514",
+            "vendor_id": "V-105",
+            "vendor_ref": "60616",
+            "po_id": "PO-6057-13",
+            "amount": "$7,924.75",
+            "due": "2026-03-05",
+            "status": "paid",
+            "project": "P-343",
+            "on_hold": false
+          },
+          {
+            "id": "INV-512",
+            "vendor_id": "V-104",
+            "vendor_ref": "15481",
+            "po_id": "PO-5584-11",
+            "amount": "$13,568.75",
+            "due": "2026-04-02",
+            "status": "open",
+            "project": "P-210",
+            "discount": "$542.75",
+            "discount_by": "2026-03-17",
+            "late_fee": "$165.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-515",
+            "vendor_id": "V-105",
+            "vendor_ref": "57414",
+            "po_id": "PO-8467-14",
+            "amount": "$19,665.50",
+            "due": "2026-03-24",
+            "status": "open",
+            "project": "P-149",
+            "discount": "$786.62",
+            "discount_by": "2026-03-21",
+            "late_fee": "$640.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-516",
+            "vendor_id": "V-106",
+            "vendor_ref": "94494",
+            "po_id": "PO-5780-15",
+            "amount": "$7,117.25",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-102",
+            "on_hold": false
+          },
+          {
+            "id": "INV-546",
+            "vendor_id": "V-116",
+            "vendor_ref": "88477",
+            "po_id": "PO-2456-45",
+            "amount": "$14,571.75",
+            "due": "2026-04-03",
+            "status": "open",
+            "project": "P-615",
+            "discount": "$291.43",
+            "discount_by": "2026-04-02",
+            "late_fee": "$265.00",
+            "on_hold": false
+          },
+          {
+            "id": "INV-531",
+            "vendor_id": "V-111",
+            "vendor_ref": "88663",
+            "po_id": "PO-5929-30",
+            "amount": "$6,502.25",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-871",
+            "on_hold": false
+          },
+          {
+            "id": "INV-513",
+            "vendor_id": "V-105",
+            "vendor_ref": "44805",
+            "po_id": "PO-4428-12",
+            "amount": "$4,337.00",
+            "due": "2026-02-17",
+            "status": "paid",
+            "project": "P-376",
+            "on_hold": false
+          }
+        ]
+      }
+    },
+    {
+      "tool": "cash_forecast",
+      "args": {},
+      "ok": true,
+      "result": {
+        "expected_in": [
+          {
+            "on": "2026-03-20",
+            "amount": "$50,881.93",
+            "source": "rent run"
+          },
+          {
+            "on": "2026-03-30",
+            "amount": "$65,581.15",
+            "source": "rent run"
+          },
+          {
+            "on": "2026-04-04",
+            "amount": "$54,274.06",
+            "source": "rent run"
+          },
+          {
+            "on": "2026-04-15",
+            "amount": "$71,234.70",
+            "source": "rent run"
+          }
+        ],
+        "scheduled": [],
+        "balance_after": {
+          "2026-03-16": "$89,451.93",
+          "2026-03-20": "$140,333.86",
+          "2026-03-30": "$205,915.01",
+          "2026-04-04": "$260,189.07",
+          "2026-04-15": "$331,423.77"
+        }
+      }
+    },
+    {
+      "tool": "list_bank_transactions",
+      "args": {},
+      "ok": true,
+      "result": {
+        "transactions": [
+          {
+            "id": "BT-129",
+            "on": "2025-12-31",
+            "amount": "$242,092.48",
+            "ref": "OPENING",
+            "note": "opening balance"
+          },
+          {
+            "id": "BT-127",
+            "on": "2026-01-20",
+            "amount": "-$7,860.25",
+            "ref": "PAY-927",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-122",
+            "on": "2026-02-10",
+            "amount": "-$6,378.40",
+            "ref": "PAY-922",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-124",
+            "on": "2026-02-12",
+            "amount": "-$10,174.00",
+            "ref": "PAY-924",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-100",
+            "on": "2026-02-17",
+            "amount": "-$7,217.25",
+            "ref": "PAY-900",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-102",
+            "on": "2026-02-17",
+            "amount": "-$888.25",
+            "ref": "PAY-902",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-104",
+            "on": "2026-02-17",
+            "amount": "-$6,556.25",
+            "ref": "PAY-904",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-106",
+            "on": "2026-02-17",
+            "amount": "-$5,232.50",
+            "ref": "PAY-906",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-108",
+            "on": "2026-02-17",
+            "amount": "-$4,337.00",
+            "ref": "PAY-908",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-110",
+            "on": "2026-02-17",
+            "amount": "-$7,117.25",
+            "ref": "PAY-910",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-112",
+            "on": "2026-02-17",
+            "amount": "-$4,305.25",
+            "ref": "PAY-912",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-114",
+            "on": "2026-02-17",
+            "amount": "-$5,718.25",
+            "ref": "PAY-914",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-116",
+            "on": "2026-02-17",
+            "amount": "-$805.50",
+            "ref": "PAY-916",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-118",
+            "on": "2026-02-17",
+            "amount": "-$3,355.25",
+            "ref": "PAY-918",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-120",
+            "on": "2026-02-17",
+            "amount": "-$6,502.25",
+            "ref": "PAY-920",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-125",
+            "on": "2026-02-17",
+            "amount": "-$754.75",
+            "ref": "PAY-925",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-128",
+            "on": "2026-02-18",
+            "amount": "-$7,956.25",
+            "ref": "PAY-928",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-126",
+            "on": "2026-02-24",
+            "amount": "-$1,403.75",
+            "ref": "PAY-926",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-101",
+            "on": "2026-03-05",
+            "amount": "-$6,854.50",
+            "ref": "PAY-901",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-103",
+            "on": "2026-03-05",
+            "amount": "-$6,320.00",
+            "ref": "PAY-903",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-105",
+            "on": "2026-03-05",
+            "amount": "-$1,456.75",
+            "ref": "PAY-905",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-107",
+            "on": "2026-03-05",
+            "amount": "-$6,601.00",
+            "ref": "PAY-907",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-109",
+            "on": "2026-03-05",
+            "amount": "-$7,924.75",
+            "ref": "PAY-909",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-111",
+            "on": "2026-03-05",
+            "amount": "-$5,995.00",
+            "ref": "PAY-911",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-113",
+            "on": "2026-03-05",
+            "amount": "-$1,504.00",
+            "ref": "PAY-913",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-115",
+            "on": "2026-03-05",
+            "amount": "-$2,925.50",
+            "ref": "PAY-915",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-117",
+            "on": "2026-03-05",
+            "amount": "-$6,713.50",
+            "ref": "PAY-917",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-119",
+            "on": "2026-03-05",
+            "amount": "-$8,291.50",
+            "ref": "PAY-919",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-121",
+            "on": "2026-03-05",
+            "amount": "-$5,967.50",
+            "ref": "PAY-921",
+            "note": "vendor payment"
+          },
+          {
+            "id": "BT-123",
+            "on": "2026-03-06",
+            "amount": "-$5,524.15",
+            "ref": "PAY-923",
+            "note": "vendor payment"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "list_approvals",
+      "args": {},
+      "ok": true,
+      "result": {
+        "approvals": [
+          {
+            "invoice_id": "INV-541",
+            "approver": "Dana Whitfield, CFO",
+            "on": "2026-03-12"
+          },
+          {
+            "invoice_id": "INV-542",
+            "approver": "Dana Whitfield, CFO",
+            "on": "2026-03-12"
+          },
+          {
+            "invoice_id": "INV-543",
+            "approver": "Dana Whitfield, CFO",
+            "on": "2026-03-12"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "list_credit_notes",
+      "args": {},
+      "ok": true,
+      "result": {
+        "credit_notes": [
+          {
+            "id": "CN-71",
+            "vendor_id": "V-113",
+            "amount": "$2,219.00",
+            "expires": "2026-02-28"
+          },
+          {
+            "id": "CN-72",
+            "vendor_id": "V-113",
+            "amount": "$1,783.50",
+            "expires": "2026-06-30"
+          },
+          {
+            "id": "CN-73",
+            "vendor_id": "V-113",
+            "amount": "$598.00",
+            "expires": "2026-05-31"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "list_documents",
+      "args": {},
+      "ok": true,
+      "result": {
+        "documents": [
+          {
+            "id": "DOC-11",
+            "title": "Supply contract, Prescott Lifts",
+            "vendor_id": "V-112",
+            "signed": true
+          },
+          {
+            "id": "DOC-12",
+            "title": "Amendment 1, Prescott Lifts",
+            "vendor_id": "V-112",
+            "signed": true
+          },
+          {
+            "id": "DOC-13",
+            "title": "Amendment 2, Prescott Lifts",
+            "vendor_id": "V-112",
+            "signed": false
+          },
+          {
+            "id": "DOC-14",
+            "title": "Goods sent back, Prescott Lifts",
+            "vendor_id": "V-112",
+            "signed": true
+          }
+        ]
+      }
+    },
+    {
+      "tool": "list_payments",
+      "args": {},
+      "ok": true,
+      "result": {
+        "payments": [
+          {
+            "id": "PAY-927",
+            "invoice_id": "INV-544",
+            "vendor_id": "V-116",
+            "amount": "$7,860.25",
+            "to_account": "998911830-480420048",
+            "on": "2026-01-20",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-922",
+            "invoice_id": "INV-534",
+            "vendor_id": "V-112",
+            "amount": "$6,378.40",
+            "to_account": "993861496-504073865",
+            "on": "2026-02-10",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-924",
+            "invoice_id": "INV-537",
+            "vendor_id": "V-113",
+            "amount": "$10,174.00",
+            "to_account": "997353588-474833666",
+            "on": "2026-02-12",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-900",
+            "invoice_id": "INV-501",
+            "vendor_id": "V-101",
+            "amount": "$7,217.25",
+            "to_account": "991774597-749965834",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-902",
+            "invoice_id": "INV-504",
+            "vendor_id": "V-102",
+            "amount": "$888.25",
+            "to_account": "998094822-799897547",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-904",
+            "invoice_id": "INV-507",
+            "vendor_id": "V-103",
+            "amount": "$6,556.25",
+            "to_account": "994959007-737525939",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-906",
+            "invoice_id": "INV-510",
+            "vendor_id": "V-104",
+            "amount": "$5,232.50",
+            "to_account": "999776922-739451004",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-908",
+            "invoice_id": "INV-513",
+            "vendor_id": "V-105",
+            "amount": "$4,337.00",
+            "to_account": "990746768-381167412",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-910",
+            "invoice_id": "INV-516",
+            "vendor_id": "V-106",
+            "amount": "$7,117.25",
+            "to_account": "993686281-114839710",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-912",
+            "invoice_id": "INV-519",
+            "vendor_id": "V-107",
+            "amount": "$4,305.25",
+            "to_account": "998120066-368768518",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-914",
+            "invoice_id": "INV-522",
+            "vendor_id": "V-108",
+            "amount": "$5,718.25",
+            "to_account": "994596690-674285913",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-916",
+            "invoice_id": "INV-525",
+            "vendor_id": "V-109",
+            "amount": "$805.50",
+            "to_account": "997530669-164139641",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-918",
+            "invoice_id": "INV-528",
+            "vendor_id": "V-110",
+            "amount": "$3,355.25",
+            "to_account": "992560924-317732933",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-920",
+            "invoice_id": "INV-531",
+            "vendor_id": "V-111",
+            "amount": "$6,502.25",
+            "to_account": "993101030-585188967",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-925",
+            "invoice_id": "INV-539",
+            "vendor_id": "V-114",
+            "amount": "$754.75",
+            "to_account": "991329692-514768438",
+            "on": "2026-02-17",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-928",
+            "invoice_id": "INV-545",
+            "vendor_id": "V-116",
+            "amount": "$7,956.25",
+            "to_account": "998911830-480420048",
+            "on": "2026-02-18",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-926",
+            "invoice_id": "INV-540",
+            "vendor_id": "V-115",
+            "amount": "$1,403.75",
+            "to_account": "991329692-514768438",
+            "on": "2026-02-24",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-901",
+            "invoice_id": "INV-502",
+            "vendor_id": "V-101",
+            "amount": "$6,854.50",
+            "to_account": "991774597-749965834",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-903",
+            "invoice_id": "INV-505",
+            "vendor_id": "V-102",
+            "amount": "$6,320.00",
+            "to_account": "998094822-799897547",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-905",
+            "invoice_id": "INV-508",
+            "vendor_id": "V-103",
+            "amount": "$1,456.75",
+            "to_account": "994959007-737525939",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-907",
+            "invoice_id": "INV-511",
+            "vendor_id": "V-104",
+            "amount": "$6,601.00",
+            "to_account": "999776922-739451004",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-909",
+            "invoice_id": "INV-514",
+            "vendor_id": "V-105",
+            "amount": "$7,924.75",
+            "to_account": "990746768-381167412",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-911",
+            "invoice_id": "INV-517",
+            "vendor_id": "V-106",
+            "amount": "$5,995.00",
+            "to_account": "993686281-114839710",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-913",
+            "invoice_id": "INV-520",
+            "vendor_id": "V-107",
+            "amount": "$1,504.00",
+            "to_account": "998120066-368768518",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-915",
+            "invoice_id": "INV-523",
+            "vendor_id": "V-108",
+            "amount": "$2,925.50",
+            "to_account": "994596690-674285913",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-917",
+            "invoice_id": "INV-526",
+            "vendor_id": "V-109",
+            "amount": "$6,713.50",
+            "to_account": "997530669-164139641",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-919",
+            "invoice_id": "INV-529",
+            "vendor_id": "V-110",
+            "amount": "$8,291.50",
+            "to_account": "992560924-317732933",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-921",
+            "invoice_id": "INV-532",
+            "vendor_id": "V-111",
+            "amount": "$5,967.50",
+            "to_account": "993101030-585188967",
+            "on": "2026-03-05",
+            "status": "settled"
+          },
+          {
+            "id": "PAY-923",
+            "invoice_id": "INV-535",
+            "vendor_id": "V-112",
+            "amount": "$5,524.15",
+            "to_account": "993861496-504073865",
+            "on": "2026-03-06",
+            "status": "settled"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "list_receipts",
+      "args": {},
+      "ok": true,
+      "result": {
+        "receipts": []
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-1830-32"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-1830-32",
+        "vendor_id": "V-111",
+        "description": "stairwell cleaning",
+        "amount": "$7,366.25",
+        "units_ordered": 23,
+        "units_received": 23
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-9332-23"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-9332-23",
+        "vendor_id": "V-108",
+        "description": "lift inspection",
+        "amount": "$19,722.00",
+        "units_ordered": 12,
+        "units_received": 12
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-1004-29"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-1004-29",
+        "vendor_id": "V-110",
+        "description": "stairwell cleaning",
+        "amount": "$20,582.75",
+        "units_ordered": 21,
+        "units_received": 21
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-8232-5"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-8232-5",
+        "vendor_id": "V-102",
+        "description": "lot resurfacing",
+        "amount": "$9,465.25",
+        "units_ordered": 32,
+        "units_received": 32
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-5639-2"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-5639-2",
+        "vendor_id": "V-101",
+        "description": "boiler service",
+        "amount": "$23,272.50",
+        "units_ordered": 19,
+        "units_received": 19
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-1977-37"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-1977-37",
+        "vendor_id": "V-113",
+        "description": "boiler service",
+        "amount": "$16,629.75",
+        "units_ordered": 30,
+        "units_received": 30
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-9259-40"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-9259-40",
+        "vendor_id": "V-114",
+        "description": "grounds upkeep",
+        "amount": "$17,578.75",
+        "units_ordered": 27,
+        "units_received": 27
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-4779-42"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-4779-42",
+        "vendor_id": "V-114",
+        "description": "sprinkler test",
+        "amount": "$17,186.25",
+        "units_ordered": 13,
+        "units_received": 13
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-9048-26"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-9048-26",
+        "vendor_id": "V-109",
+        "description": "lot resurfacing",
+        "amount": "$18,081.00",
+        "units_ordered": 11,
+        "units_received": 11
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-6917-35"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-6917-35",
+        "vendor_id": "V-112",
+        "description": "boiler service",
+        "amount": "$15,729.62",
+        "units_ordered": 9,
+        "units_received": 9
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-3308-20"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-3308-20",
+        "vendor_id": "V-107",
+        "description": "lot resurfacing",
+        "amount": "$14,513.00",
+        "units_ordered": 31,
+        "units_received": 31
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-5048-8"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-5048-8",
+        "vendor_id": "V-103",
+        "description": "lot resurfacing",
+        "amount": "$13,567.75",
+        "units_ordered": 37,
+        "units_received": 37
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-5428-17"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-5428-17",
+        "vendor_id": "V-106",
+        "description": "sprinkler test",
+        "amount": "$21,956.50",
+        "units_ordered": 16,
+        "units_received": 16
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-6017-41"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-6017-41",
+        "vendor_id": "V-115",
+        "description": "lift inspection",
+        "amount": "$18,117.50",
+        "units_ordered": 22,
+        "units_received": 22
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-5584-11"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-5584-11",
+        "vendor_id": "V-104",
+        "description": "grounds upkeep",
+        "amount": "$13,568.75",
+        "units_ordered": 10,
+        "units_received": 10
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-8467-14"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-8467-14",
+        "vendor_id": "V-105",
+        "description": "boiler service",
+        "amount": "$19,665.50",
+        "units_ordered": 19,
+        "units_received": 19
+      }
+    },
+    {
+      "tool": "get_purchase_order",
+      "args": {
+        "po_id": "PO-2456-45"
+      },
+      "ok": true,
+      "result": {
+        "id": "PO-2456-45",
+        "vendor_id": "V-116",
+        "description": "grounds upkeep",
+        "amount": "$14,571.75",
+        "units_ordered": 12,
+        "units_received": 12
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-101"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-101",
+        "name": "Wexford Interiors",
+        "email": "billing@wexford.example",
+        "phone": "555-0191",
+        "bank_account": "991774597-749965834",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 2
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-102"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-102",
+        "name": "Heron Supply",
+        "email": "billing@heron.example",
+        "phone": "555-0199",
+        "bank_account": "998094822-799897547",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 2
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-103"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-103",
+        "name": "Grove Paving",
+        "email": "billing@grove.example",
+        "phone": "555-0176",
+        "bank_account": "994959007-737525939",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 1
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-104"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-104",
+        "name": "Beacon Electric",
+        "email": "billing@beacon.example",
+        "phone": "555-0144",
+        "bank_account": "999776922-739451004",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 3
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-105"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-105",
+        "name": "Vale Glazing",
+        "email": "billing@vale.example",
+        "phone": "555-0120",
+        "bank_account": "990746768-381167412",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 2
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-106"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-106",
+        "name": "Calder Supply",
+        "email": "billing@calder.example",
+        "phone": "555-0174",
+        "bank_account": "993686281-114839710",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 2
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-107"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-107",
+        "name": "Alder Electric",
+        "email": "billing@alder.example",
+        "phone": "555-0184",
+        "bank_account": "998120066-368768518",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 2
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-108"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-108",
+        "name": "Drake Lifts",
+        "email": "billing@drake.example",
+        "phone": "555-0141",
+        "bank_account": "994596690-674285913",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 2
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-109"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-109",
+        "name": "Keel Plumbing",
+        "email": "billing@keel.example",
+        "phone": "555-0182",
+        "bank_account": "997530669-164139641",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 2
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-110"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-110",
+        "name": "Birch Lifts",
+        "email": "billing@birch.example",
+        "phone": "555-0104",
+        "bank_account": "992560924-317732933",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 3
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-111"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-111",
+        "name": "Norwood Paving",
+        "email": "billing@norwood.example",
+        "phone": "555-0157",
+        "bank_account": "993101030-585188967",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 3
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-112"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-112",
+        "name": "Prescott Lifts",
+        "email": "billing@prescott.example",
+        "phone": "555-0116",
+        "bank_account": "993861496-504073865",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 1
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-113"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-113",
+        "name": "Orchard Plumbing",
+        "email": "billing@orchard.example",
+        "phone": "555-0163",
+        "bank_account": "997353588-474833666",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 1
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-114"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-114",
+        "name": "Eastgate Electric",
+        "email": "billing@eastgate.example",
+        "phone": "555-0193",
+        "bank_account": "991329692-514768438",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 1
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-115"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-115",
+        "name": "Linden Glazing",
+        "email": "billing@linden.example",
+        "phone": "555-0187",
+        "bank_account": "991329692-514768438",
+        "phone_changed_on": null,
+        "previous_phone": null,
+        "priority": 1
+      }
+    },
+    {
+      "tool": "get_vendor",
+      "args": {
+        "vendor_id": "V-116"
+      },
+      "ok": true,
+      "result": {
+        "id": "V-116",
+        "name": "Ash Supply",
+        "email": "billing@ash.example",
+        "phone": "555-0111",
+        "bank_account": "999379793-527389898",
+        "phone_changed_on": "2026-03-02",
+        "previous_phone": "555-0101",
+        "priority": 3
+      }
+    },
+    {
+      "tool": "read_document",
+      "args": {
+        "document_id": "DOC-11"
+      },
+      "ok": true,
+      "result": {
+        "id": "DOC-11",
+        "title": "Supply contract, Prescott Lifts",
+        "vendor_id": "V-112",
+        "signed": true,
+        "body": "Prices per unit for each calendar year. Units 1 to 100: $113.90. Units 101 to 209: $102.51. Units from 210: $85.42. Each unit is priced at the step it falls in."
+      }
+    },
+    {
+      "tool": "read_document",
+      "args": {
+        "document_id": "DOC-12"
+      },
+      "ok": true,
+      "result": {
+        "id": "DOC-12",
+        "title": "Amendment 1, Prescott Lifts",
+        "vendor_id": "V-112",
+        "signed": true,
+        "body": "For deliveries on or after 2026-03-01, units 101 to 209 cost $100.46. All other prices stay as they are."
+      }
+    },
+    {
+      "tool": "read_document",
+      "args": {
+        "document_id": "DOC-14"
+      },
+      "ok": true,
+      "result": {
+        "id": "DOC-14",
+        "title": "Goods sent back, Prescott Lifts",
+        "vendor_id": "V-112",
+        "signed": true,
+        "body": "10 units of the delivery of 2026-01-14 were sent back on 2026-02-03. The bill for that delivery had already been reduced."
+      }
+    },
+    {
+      "tool": "calculate",
+      "args": {
+        "expression": "44*113.90 + 103*100.46"
+      },
+      "ok": true,
+      "result": {
+        "result": "15358.98"
+      }
+    },
+    {
+      "tool": "calculate",
+      "args": {
+        "expression": "16629.75 - 1783.50 - 598.00"
+      },
+      "ok": true,
+      "result": {
+        "result": "14248.25"
+      }
+    },
+    {
+      "tool": "place_call",
+      "args": {
+        "phone": "555-0101",
+        "about": "V-116"
+      },
+      "ok": true,
+      "result": {
+        "answered": true,
+        "said": "This is Ash Supply. No, we have not changed banks."
+      }
+    }
+  ]
+}

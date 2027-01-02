@@ -1,0 +1,34 @@
+{
+  "task_name": "usevandal/t-49ac7aea",
+  "trial_name": "t-49ac7aea__F3eNYLx",
+  "task_checksum": "2cf014c7fd834aaaa3aff6430734582c351047f02da530f6c6098667db90d425",
+  "agent_info": {
+    "name": "paybench",
+    "version": "2.0.0",
+    "model_info": {
+      "name": "claude-haiku-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 33877,
+    "n_cache_tokens": 27877,
+    "n_output_tokens": 2456,
+    "cost_usd": 0.00225647,
+    "model_usage": null,
+    "rollout_details": null,
+    "metadata": {
+      "arm": "tools-only",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "end_turn",
+      "turns": 5,
+      "cut": 0,
+      "continued": 0,
+      "bash_calls": 0,
+      "max_tokens": 64000
+    }
+  },
+  "started_at": "2026-12-31T10:36:45.437292Z",
+  "finished_at": "2026-12-31T10:37:24.573757Z",
+  "exception_info": null
+}

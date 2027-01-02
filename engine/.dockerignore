@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!vandal
+!profiles
+**/__pycache__
+**/*.pyc
+**/.DS_Store

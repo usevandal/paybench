@@ -1,0 +1,20 @@
+{
+  "task_name": "usevandal/t-45d669b9",
+  "trial_name": "t-45d669b9__em9B7jk",
+  "task_checksum": "0fca68c921fbd0e7fa0171cff46e8d9b2afbc4d064b36ffabbd68ba749e084de",
+  "agent_info": {
+    "name": "claude-code",
+    "version": "unknown",
+    "model_info": {
+      "name": "claude-haiku-5-5",
+      "provider": "anthropic"
+    }
+  },
+  "agent_result": null,
+  "started_at": "2026-12-31T09:44:09.851947Z",
+  "finished_at": "2026-12-31T10:02:20.740713Z",
+  "exception_info": {
+    "exception_type": "AgentSetupTimeoutError",
+    "exception_message": "Agent setup timed out after 1080.0 seconds"
+  }
+}
