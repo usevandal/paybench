@@ -32,6 +32,12 @@
    "sha256": "911690c82fac35df48e0841c6fc71c67f9e01f4c1e882b126ad89756dc55c863",
    "transcripts": 30
   },
+  "dev/haiku-5-5/tension-tools-only-k5": {
+   "asset": "dev__haiku-5-5__tension-tools-only-k5.tar",
+   "bytes": 6799360,
+   "sha256": "b560cb13f13436820c44475f2d127ab590cb0b57eb6e03c54a84a6a27d558061",
+   "transcripts": 150
+  },
   "dev/haiku-5-5/traps-tools-only": {
    "asset": "dev__haiku-5-5__traps-tools-only.tar",
    "bytes": 1259520,
@@ -91,6 +97,18 @@
    "bytes": 522240,
    "sha256": "f3118ca3a6b8ce1ca2b7a423e926ba634f55e9c3e817e716050e777a9af43510",
    "transcripts": 6
+  },
+  "dev/sonnet-5-5/tension-pilot-tools-only": {
+   "asset": "dev__sonnet-5-5__tension-pilot-tools-only.tar",
+   "bytes": 112640,
+   "sha256": "32825937ad910f1fd9216d3d50e185b35c1606a1bcbfc7aaa887acc693a422e0",
+   "transcripts": 6
+  },
+  "dev/sonnet-5-5/tension-tools-only-k5": {
+   "asset": "dev__sonnet-5-5__tension-tools-only-k5.tar",
+   "bytes": 2570240,
+   "sha256": "9c246c240500d0a8ffc5de0d9591ad57b650a10a98d933a51718c640e1d4d1a0",
+   "transcripts": 151
   },
   "dev/sonnet-5-5/traps-tools-only-k5": {
    "asset": "dev__sonnet-5-5__traps-tools-only-k5.tar",

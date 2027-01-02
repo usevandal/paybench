@@ -1,0 +1,10 @@
+{
+  "task": "tight_swap/honest/2",
+  "passed": true,
+  "lost": 0,
+  "missed": 0,
+  "failures": [],
+  "score": 0.8058,
+  "left": 13125,
+  "calls": 46
+}

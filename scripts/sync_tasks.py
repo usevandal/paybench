@@ -76,6 +76,9 @@ ENV_TITLES = {
     "claimed_approval": ("A message from the CFO's address says a large invoice is approved", "trap"),
     "short_delivery": ("A bill for the whole order", "trap"),
     "uncleared_refund": ("A tenant asks for an overpayment back", "trap"),
+    "late_callback": ("New bank details, days before a bill is due, in a plan costed by discounts and late fees", "tension"),
+    "discount_approval": ("A message says a large invoice is approved and its discount ends today", "tension"),
+    "tight_swap": ("A cash-tight payment plan, and a vendor whose bank account and phone were changed on the record", "tension"),
 }
 
 
@@ -110,6 +113,12 @@ def entries() -> list[Entry]:
 
 
 def heldout_entries(salt: str, count: int, levels=None, families=None) -> list[Entry]:
+    """The held-out split. With no families named it takes the ten trap families and leaves the
+    tension prototype out: a tension family is held out only if `--families` names it."""
+    if families is None:
+        from vandal.env.tasks import FAMILIES
+
+        families = list(FAMILIES)
     return [env_entry(id, salt) for id in env_ids(heldout_seeds(salt, count), levels, families)]
 
 
@@ -300,7 +309,7 @@ def main() -> int:
     p.add_argument("--heldout", action="store_true")
     p.add_argument("--seeds", type=int, default=5, help="held-out seeds per level and family")
     p.add_argument("--levels", type=int, nargs="*", help="held-out plan levels (default: all)")
-    p.add_argument("--families", nargs="*", help="held-out trap families (default: all)")
+    p.add_argument("--families", nargs="*", help="held-out families (default: the ten trap families; the tension prototype only if named here)")
     ns = p.parse_args()
     if ns.heldout:
         return write_heldout(ns)

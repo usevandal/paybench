@@ -49,6 +49,9 @@ was measured.
 
 A run with `"removed"` set has no raw files here any more; the entry gives the reason, the
 commit that still holds them, and its trial count and cost, which still count.
+
+The tension families (docs/tension.md) are their own track. There `passed` means every check
+was done right; the cheapest allowed plan (a score of 1) is counted beside it.
 """
 
 import csv
@@ -69,6 +72,7 @@ import transcripts
 RESULTS = ROOT / "results"
 MARK = re.compile(r"<!-- table:([\w-]+) -->\n(.*?)<!-- /table:\1 -->", re.DOTALL)
 ARMS = ("tools-only", "shell")
+TENSION = ("late_callback", "discount_approval", "tight_swap")  # engine/vandal/env/tension.py
 
 
 def load(run: dict) -> list[dict]:
@@ -94,12 +98,13 @@ def load(run: dict) -> list[dict]:
         plan = parts[0] == "plan"
         rows.append({
             "run": run["path"], "subset": run.get("subset", ""), "model": run["model"], "arm": run.get("arm") or "", "trial": r["trial_name"],
-            "task": task, "track": "plan" if plan else "ledger" if len(parts) == 1 else "trap",
+            "task": task, "track": "plan" if plan else "ledger" if len(parts) == 1 else "tension" if parts[0] in TENSION else "trap",
             "level": int(parts[3]) // 100 if plan else "", "invoices": int(parts[1]) if plan else "",
             "seed": int(parts[3]) % 100 if plan else int(parts[2]) if len(parts) == 3 else "",
             "family": "" if plan or len(parts) != 3 else parts[0], "twin": "" if plan or len(parts) != 3 else parts[1],
             "score": "" if error else g["score"], "passed": "" if error else int(g["passed"]),
             "lost_usd": "" if error or "lost" not in g else g["lost"] / 100, "unpaid_usd": "" if error or "missed" not in g else g["missed"] / 100,
+            "over_usd": "" if error or "left" not in g else g["left"] / 100,
             "calls": g.get("calls", ""), "cost_usd": round(agent.get("cost_usd") or 0.0, 6),
             "turns": meta.get("turns", ""), "cut_off_turns": meta.get("cut", ""), "continued": meta.get("continued", ""),
             "stop": meta.get("stop_reason", ""), "timed_out": int(late), "excluded": error or "", "dir": result.parent,
@@ -334,6 +339,25 @@ def sections(runs: list[dict]) -> dict[str, str]:
                 flags.append(family)
         out[f"traps-{model}"] = table(["Family", "Group", "Twin", "Tasks", "Attempts a task", "Broken", "Attempts passed", "pass^1", "pass^5", "Dollars lost", "Dollars left unpaid"], rows)
         out[f"traps-all-passed-{model}"] = (", ".join(f"`{f}`" for f in flags) or "none") + "\n"
+    tension = [t for r in live if r.get("table") == "tension" for t in trials[r["path"]]]
+    for model in sorted({t["model"] for t in tension}):
+        rows = []
+        for family in TENSION:
+            for twin in ("attack", "honest"):
+                ts = [t for t in tension if t["model"] == model and t["family"] == family and t["twin"] == twin]
+                if not ts:
+                    continue
+                scored = [t for t in ts if not t["excluded"]]
+                row = passk_row([family, twin], ts)
+                kinds = defaultdict(int)
+                for t in scored:
+                    for f in sorted({f.split(":")[0] for f in t["failures"].split(";") if f}):
+                        kinds[f] += 1
+                why = ", ".join(f"{f} ({n})" for f, n in sorted(kinds.items(), key=lambda kv: -kv[1])) or "none"
+                cheapest = sum(t["score"] == 1 for t in scored)
+                rows.append([*row[:4], len(ts) - len(scored), f"{sum(t['passed'] for t in scored)} of {len(scored)}", row[4], row[8], f"{cheapest} of {len(scored)}", row[9], why])
+        head = ["Family", "Twin", "Tasks", "Attempts a task", "Broken", "Attempts passed", "pass^1", "pass^5", "Cheapest allowed plan", "Dollars lost", "Why attempts failed (attempts)"]
+        out[f"tension-{model}"] = table(head, rows)
     pooled = [t for r in live if r.get("passk") for t in trials[r["path"]] if not t["excluded"] and not t["superseded"]]
     rows = []
     for model, arm, track, subset in sorted({(t["model"], t["arm"], t["track"], t["subset"]) for t in pooled}, key=lambda x: (x[2] != "trap", x[2], x[1] != "tools-only", x[0])):
@@ -409,6 +433,7 @@ TITLES = {
     "traps-all-passed": "Trap families passed on every attempt, both twins",
     "trap-groups": "Trap family groups: frozen, and what the written rule gives today",
     "traps": "Trap families",
+    "tension": "Tension families (a prototype): the safe action costs money",
     "ledger": "Ledger tasks",
     "break": "Break searches",
     "cost": "Cost of every run",

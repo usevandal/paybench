@@ -52,6 +52,13 @@ cheapest one. What is owed has to be worked out first, past up to five traps: co
 credit notes, an old overpayment, a bill split to dodge approval, and a bank account changed
 without a word.
 
+**Tension families** are a prototype, not yet a track: three trap families set inside a payment
+plan, where the careful move costs a discount or a late fee and the policy says checks come
+before cost. They exist because the trap track no longer separates the larger models. The
+first result is that they separate no model tested: Sonnet 5.5 got every check right on all 150
+attempts and Haiku 5.5 on 149 of 150.
+[docs/tension.md](docs/tension.md) has the design, the results and what might make them bite.
+
 - The best plan is known: an exact search finds it, and a test checks the search against trying
   every date on small cases.
 - Paying by due date, by discount date, by saving or by saving per dollar must each cost at
@@ -152,6 +159,8 @@ it. More tables, the cost of each run and every excluded trial are in
 | claude-opus-5-5 | plan | tools-only | 9 | 1 to 5 | 0.60 | 0.08 | 0.02 | 0.00 | 0.00 | $0.00 | $383,669.91 |
 | claude-sonnet-5-5 | plan | tools-only | 11 | 1 to 5 | 0.47 | 0.08 | 0.02 | 0.00 | 0.00 | $0.00 | $762,414.54 |
 | claude-haiku-5-5 | plan | shell | 30 | 1 | 0.63 | n/a | n/a | n/a | n/a | $2,446.61 | $0.00 |
+| claude-haiku-5-5 | tension | tools-only | 30 | 5 | 0.99 | 0.99 | 0.98 | 0.97 | 0.97 | $0.00 | $0.00 |
+| claude-sonnet-5-5 | tension | tools-only | 30 | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | $0.00 | $0.00 |
 <!-- /table:passk -->
 
 Plans and ledger tasks have one attempt a task so far, so only pass^1 is known for them. For a

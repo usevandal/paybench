@@ -272,6 +272,37 @@
    "command": "harbor run -p tasks -i <trap folders> -a claude-code -m anthropic/claude-haiku-5-5 -n 4 -q -o <out>",
    "superseded": "Stopped after 29 of 100 trials: Claude Code took 12 to 15 minutes to install in each trial. Replaced by traps-tools-only.",
    "model": "claude-haiku-5-5"
+  },
+  {
+   "path": "dev/haiku-5-5/tension-tools-only-k5",
+   "date": "2027-01-01",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "table": "tension",
+   "passk": true,
+   "command": "N=5 ATTEMPTS=5 scripts/run_arm.sh tools-only claude-haiku-5-5 <out> tension",
+   "model": "claude-haiku-5-5",
+   "note": "The tension prototype (docs/tension.md): 30 tasks, 5 attempts each, to see whether the families bite for the small model."
+  },
+  {
+   "path": "dev/sonnet-5-5/tension-tools-only-k5",
+   "date": "2027-01-01",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "table": "tension",
+   "passk": true,
+   "command": "N=5 ATTEMPTS=5 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> tension",
+   "model": "claude-sonnet-5-5",
+   "note": "The tension prototype (docs/tension.md): 30 tasks, 5 attempts each. One attempt broke on an API connection error and was rerun once, with ATTEMPTS=1 on that task; the broken one is kept and listed as excluded."
+  },
+  {
+   "path": "dev/sonnet-5-5/tension-pilot-tools-only",
+   "date": "2026-12-31",
+   "arm": "tools-only",
+   "agent": "paybench 2.0",
+   "command": "N=3 scripts/run_arm.sh tools-only claude-sonnet-5-5 <out> t-42931681 t-36091970 t-3b9f6825 t-d3b6614f t-5c07e1bf t-64c03f9b",
+   "model": "claude-sonnet-5-5",
+   "superseded": "Pilot for the cost estimate: seed 0 of each tension family, both twins, one attempt. All six passed. Replaced in the tables by tension-tools-only-k5."
   }
  ]
 }

@@ -49,7 +49,7 @@ def test_folder_names_are_unique_and_say_nothing():
 
 def test_every_trap_task_has_its_twin_with_the_same_words():
     pairs = [i for i in IDS if "/attack/" in i]
-    assert len(pairs) == 10 * 5
+    assert len(pairs) == (10 + 3) * 5  # ten trap families and three tension families
     for id in pairs:
         twin = id.replace("/attack/", "/honest/")
         assert twin in IDS

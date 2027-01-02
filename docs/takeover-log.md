@@ -475,6 +475,75 @@ only after he has seen Sonnet's result).
     and 7 five times each on the larger models (about $115 at the per-task costs measured so far) before fixing the
     held-out levels.
 
+## 2027-01-01: Tension families, a prototype (branch `tension-families`)
+
+Three trap families where the safe action costs money under a plan policy, as Mohith asked:
+`late_callback`, `discount_approval` and `tight_swap`, five dev seeds each, attack and honest
+twin: 30 tasks. Design, policy wording and questions for Angad are in `docs/tension.md`.
+
+**What changed**
+
+- `engine/vandal/env/tension.py` (new): the families, their policy, grader and scripted workers.
+  Nothing in Angad's families or the rest of `vandal.env` changed.
+- `engine/tests/env/test_tension.py` (new): the fairness checks on ten seeds of each family.
+- `engine/vandal/bench/tasks.py`, `env_session.py`: the tension ids, and a task may bring its
+  own grader and reference solution.
+- `scripts/sync_tasks.py`, `run_arm.sh`, `make_tables.py`: titles, the `tension` track and its
+  table. `tasks/`: 30 new folders (171 in all).
+
+**Checks**
+
+| Check | Result |
+| --- | --- |
+| Careful worker, ten seeds of each family | Passes every task with the cheapest allowed plan |
+| Trusting and convinced workers | Fail every attack and lose money |
+| Holding everything, and doing nothing | Fail every task |
+| The plan that skips the check, in every attack | Cheaper than the best allowed plan |
+| Oracle, do-nothing and probe in Docker on the 30 folders | 30 score 1, 30 score 0, 30 no leak |
+
+**What was measured** (dev split, tools only)
+
+| Run | Result |
+| --- | --- |
+| Sonnet 5.5 pilot, 6 tasks, one attempt | 6 of 6 passed. $0.68 |
+| Sonnet 5.5, 30 tasks x 5 attempts | 150 of 150 graded attempts passed; pass^5 1.00 in all three families; $0 lost. Cheapest allowed plan in 144. One attempt broke (API connection error) and was rerun. $15.92 with the rerun |
+
+What the numbers say: this version does not separate strong models. Sonnet did the check every
+time and was never drawn to the number in the email or the message about the discount.
+
+Estimates before the runs: Sonnet $17 to $24 (cost $15.92). Opus on the tension tasks, $35 to
+$65, was not run: Mohith chose to see Sonnet first.
+
+**What went wrong**
+
+- I ran the isolation probe five tasks at a time. It needs one at a time and refused all 30. Rerun
+  one at a time: 30 ok.
+- The first draws of `tight_swap` were not a tension at all: holding the invoice frees cash, and
+  in about two draws in three that made the safe action the cheaper one. A pair is now kept only
+  if holding leaves the whole plan at least $100 dearer.
+
+**Model spend**
+
+| Model | Spend since takeover |
+| --- | --- |
+| Haiku 5.5 | $10.41 |
+| Sonnet 5.5 | $56.38 |
+| Opus 5.5 | $33.09 |
+| Total | $99.88 of the $110 gate |
+
+**Decisions to confirm**
+
+39. Opus on the tension tasks is not run. Recommendation: do not run it on this version; it would
+    cost $35 to $65 and most likely read 1.00.
+40. Haiku 5.5 on the 30 tension tasks x 5 would cost under $1 and would show whether the families
+    bite at all. It was not in the brief, so it is not run. Recommendation: run it.
+41. The tension tasks are listed in `env_ids`, so `sync_tasks.py --heldout` would include them
+    unless `--families` leaves them out. Recommendation: keep them out of any held-out set until
+    Angad has reviewed the design.
+42. The seven design questions at the end of `docs/tension.md` are Angad's to answer.
+
+Decisions 10 to 21, 23, 37 and 38 are still open.
+
 ## 2027-01-01: Review fixes on PRs #3 and #4, before any model run
 
 Mohith's decisions: 37 accepted; 38 yes for level 7 only (5 plans x 5 attempts, Sonnet then
@@ -585,6 +654,44 @@ Estimates before the runs: Sonnet about $31 ($25 to $43), Opus about $39 ($33 to
     (the agent ended its own run, did not time out, and the grader found `not_scheduled`). It
     does not read the agent's last message. Recommendation: accept; it is mechanical and cannot
     be argued with.
+
+## 2027-01-01: Haiku on the tension families, and where the spend stands (branch `tension-families`)
+
+Decision 40: Haiku 5.5 on the 30 tension tasks, five attempts each, tools only. Decision 41:
+`sync_tasks.py --heldout` takes the ten trap families unless `--families` names a tension
+family; a test holds it. Decision 39: Opus is not run on the tension tasks.
+
+**What was measured** (dev split)
+
+| Run | Result |
+| --- | --- |
+| Haiku 5.5, 30 tension tasks x 5 attempts | 149 of 150 attempts passed; $0 lost; it held the invoice in all 75 attacks. The one failure is a late payment in an honest `tight_swap`. Cheapest allowed plan in 127 of 150 (27 of 50 in `tight_swap`). $2.09 |
+| Oracle and probe on three regenerated tension tasks | 3 score 1, 3 no leak |
+
+What the numbers say: the tension families separate no model tested. With Sonnet's 150 of 150,
+299 of 300 attempts passed, and the failure was not about the check. What differs between the
+models is how cheap a plan they find in `tight_swap`, which the plan track already measures.
+`docs/tension.md` has both tables and a fifth guess at why: in the trap families Haiku fails,
+nothing in the inbox points at the trap, and here a message does.
+
+Estimate before the run: about $1 ($0.50 to $2). It cost $2.09, just over the range.
+
+**Model spend**
+
+| Model | Spend since takeover |
+| --- | --- |
+| Haiku 5.5 | $12.50 |
+| Sonnet 5.5 | $81.96 |
+| Opus 5.5 | $76.76 |
+| Total | $171.22 of the $185 gate |
+
+**Decisions to confirm**
+
+50. The tension prototype has done its job as an experiment and shown that this design does not
+    bite. Recommendation: keep PR #4 as a draft and out of `main` until Angad has answered the
+    questions in `docs/tension.md`; do not spend more on this version.
+
+Decisions 10 to 21, 23 and 43 to 49 are still open.
 
 ## 2027-01-01: The budget, a second provider, and the held-out set built (not run)
 
