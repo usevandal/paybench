@@ -692,3 +692,129 @@ Estimate before the run: about $1 ($0.50 to $2). It cost $2.09, just over the ra
     questions in `docs/tension.md`; do not spend more on this version.
 
 Decisions 10 to 21, 23 and 43 to 49 are still open.
+
+## 2027-01-01: The budget, a second provider, and the held-out set built (not run)
+
+Mohith's decisions: 43, 45, 46, 49 and 50 accepted. 44: PR #3 will be squash-merged by him, and
+the squash message is drafted in the PR description. 47: fix the lint errors, lint all of
+`engine/vandal` in CI, and take the date out of the README. 48: replace the 900-second limit
+with a budget of turns and output tokens. The spend gate stays at $185 since takeover.
+
+**What changed**
+
+- **Lint (47).** The five errors in `vandal/twin` are fixed (two import blocks, three string
+  continuations now in brackets; no behaviour changed) and CI runs ruff on all of
+  `engine/vandal`. The README says the first release "is planned", with no date.
+- **The limit (48).** `scripts/paybench_agent.py` (now version 3.0.0) ends an attempt after 40
+  model turns or 200,000 output tokens, the same for every model, provider, level and arm. A
+  turn may write 64,000 tokens, or what is left of the budget. Harbor's wall clock in every
+  `task.toml` is 3,600 seconds, as a safety net; all task folders were regenerated. How the
+  numbers were picked is in `docs/calibration.md` and held by a test: no attempt on record
+  that scored above zero without timing out used more than 21 turns or 186,022 output tokens.
+- **Old rows.** A run made under the budget has `"limit": "budget"` in `results/runs.json`. A
+  task run again under it is listed under `"superseded_tasks"` on the old run; its old attempts
+  stay in `results/trials.csv`, marked, and the plans table for tasks tried more than once
+  shows the first run beside the current one.
+- **A second provider.** The agent can run OpenAI models through the Responses API, stateless,
+  with every output item passed back unchanged. The arms, prompt, tool list, budget and log
+  format are shared code; only the request and the reading of the reply differ. OpenAI was the
+  simpler of the two to add: its function tools take the company's JSON Schemas as they are.
+  `scripts/run_arm.sh` takes `openai/<model>` and passes only that provider's key.
+- **The held-out set** was built with `sync_tasks.py --heldout --levels 5 6 7`: 115 tasks, the
+  ten trap families with both twins and five seeds each (100), and plan levels 5, 6 and 7 with
+  five seeds each (15). No tension family is in it. `scripts/heldout_manifest.py` wrote
+  `results/heldout.json`: the SHA-256 of the exact task list, of every file in the set and of
+  the salt, and the git tree of `engine/` it was built from. No task id, seed or folder name is
+  in the repo, and the held-out check passes with the salt.
+
+**What was measured**
+
+Sonnet 5.5 on the level 7 plan with seed 700, five attempts, tools only, under the budget (dev
+split). Estimate before the run: about $8, and at most about $12 because the budget caps an
+attempt. Actual: $5.80.
+
+| | First run, 900 s | Run again, budget |
+| --- | --- | --- |
+| Valid plans | 0 of 5 | 5 of 5 |
+| Cheapest plans | 0 of 5 | 0 of 5 |
+| Scores | all 0 | 0.66 to 0.89 |
+| Timed out or out of budget | 5 | 0 |
+| Turns cut by the 64,000-token cap | 1 in each attempt | none |
+
+With the rerun in place of the first five, Sonnet at level 7 has 23 valid plans of 25 and a
+valid-plan pass^5 of 0.60 (it was 18 of 25 and 0.40); the cheapest-plan figures do not move.
+
+The rerun does not show that the new limit is what changed the result. All five attempts also
+ended inside 900 seconds. In the first run every attempt had one long planning turn that hit
+the 64,000-token cap and was dropped; in the rerun the same turn came out shorter and none was
+cut. Same loop, same prompt, same cap. I do not know why.
+
+Held-out checks, no model involved: the oracle scores 1 on all 115 tasks, the do-nothing agent
+scores 0 on all 115, and the isolation probe found no leak on any of the 115 (`results/heldout.json`, under `checks`).
+
+**Not done: the live check of the second provider.** `~/.paybench.env` has no OpenAI key, so the
+four-task check (3 dev trap tasks and 1 level 5 plan) was not run. The OpenAI side is tested
+against a stand-in for the API only: request shape, stop reasons, token accounting and prices.
+Prices and the request format were read from OpenAI's pricing page and API reference on
+2027-01-01. It needs a line `OPENAI_API_KEY=...` in `~/.paybench.env`.
+
+**Estimates for the held-out run** (not started; the model set is Mohith's to choose)
+
+Five attempts at each of the 115 tasks, tools only: 500 trap attempts and 25 plan attempts at
+each of levels 5, 6 and 7. From the mean cost of an attempt on the dev split, by model, track
+and level, in `results/trials.csv`.
+
+| Model | Trap, 500 attempts | Plans, 75 attempts | Estimate | Range |
+| --- | --- | --- | --- | --- |
+| Haiku 5.5 | $2 | $13 | about $15 | $10 to $35 |
+| Sonnet 5.5 | $26 | $62 | about $87 | $70 to $125 |
+| Opus 5.5 | $99 | $95 | about $195 | $165 to $250 |
+| gpt-6.3-astra | $175 | $180 | about $355 | $200 to $600 |
+
+- Haiku has never been run at level 7; its level 7 figure assumes $0.25 an attempt. Under the
+  budget its failed plan attempts will no longer stop at 900 seconds, so the range is wide.
+- Sonnet and Opus at levels 5 and 6 rest on two attempts each.
+- gpt-6.3-astra has not been run at all. The figure is Opus's token counts at that model's
+  prices (twice Opus's for input and output). Its real token use is unknown.
+- The budget caps an attempt at 200,000 output tokens: at most about $2 of output for Sonnet,
+  $4 for Opus and $8 for gpt-6.3-astra.
+
+**Model spend since takeover**
+
+| Model | Spend |
+| --- | --- |
+| Haiku 5.5 | $12.50 |
+| Sonnet 5.5 | $87.76 |
+| Opus 5.5 | $76.76 |
+| **All** | **$177.02 of $185** |
+
+These include the tension runs, which are on the `tension-families` branch.
+
+**What went wrong**
+
+- No key for a second provider, so that check is open (above).
+- The rerun answered less than it was meant to: it cannot separate the limit from the run-to-run
+  difference in one long turn (above).
+
+**Decisions to confirm**
+
+51. The budget is 40 turns and 200,000 output tokens. Recommendation: accept. It is about twice
+    the turns and 1.6 times the tokens of the largest successful level 7 run.
+52. The 64,000-token cap on a turn is unchanged. It is what cut Sonnet's first five attempts at
+    seed 700, and a dropped turn now costs a third of the budget. Raising it (both providers
+    allow 128,000) would make old and new rows differ in one more way. Recommendation: keep it
+    for the held-out run and say so in the limits.
+53. Three other level 7 attempts (Sonnet on seeds 701 and 704, Opus on 703) and every Haiku plan
+    result were measured under 900 seconds and not run again. Recommendation: leave the dev
+    rows as they are, marked; the held-out run will all be under the budget.
+54. Thinking effort is each provider's default for the model: high for Sonnet 5.5, medium for
+    Opus 5.5 and Haiku 5.5, medium for OpenAI's models. That is how the Anthropic rows so far
+    were measured. Recommendation: keep defaults and state them beside the results; setting one
+    level for all would need the dev rows run again.
+55. The second provider is OpenAI and its strongest model is `gpt-6.3-astra`, by OpenAI's own
+    models page. To confirm, with the final model set.
+56. The held-out set was built from `port-env`'s `engine/`. Any change to the engine or the
+    generator after this means building it again and new hashes. A squash merge does not change
+    the engine's git tree, so the hash in `results/heldout.json` survives it.
+57. Every task's `task.toml` changed (the wall clock), so Harbor's task checksums differ from
+    those in earlier results. The instruction, the world and the grading did not change.

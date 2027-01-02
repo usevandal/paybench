@@ -112,7 +112,8 @@ range. Neither found the cheapest plan (means 0.92 and 0.95). Its raw files were
 no tracked file names a non-public seed; it is listed under removed runs with its cost, and the
 files are in git history at commit `f1d3a57`.
 
-Proposed held-out plan levels:
+Held-out plan levels. This table was the proposal; on 2027-01-01 Mohith fixed them as levels 5, 6
+and 7, five seeds each, and the set is built (see the end):
 
 | Level | Invoices | Traps | Why |
 | --- | --- | --- | --- |
@@ -123,9 +124,8 @@ Proposed held-out plan levels:
 
 Levels 1 to 3 would be left out: the smallest model scores 0.82 or more on each.
 
-The levels are not fixed. Since the headline moved to reliability on the trap track (see the
-README), the plan track is second, and Mohith fixes its levels after reading this and the
-pass^k results. If plans are to separate strong models by score and not only by exact answers,
+Since the headline moved to reliability on the trap track (see the README), the plan track is
+second. If plans are to separate strong models by score and not only by exact answers,
 that needs a change in `engine/vandal/env/` (larger plans, more live traps, or tighter cash),
 which is Angad's code.
 
@@ -275,10 +275,27 @@ Output: `results/dev/sizes/build-times.json`.
 | **All** |  |  |  |  | 1779 | $177.02 |
 <!-- /table:cost -->
 
-## Next, before the held-out set is built
+## The held-out set: built and checked, not run
 
-1. Mohith fixes the plan levels and the seeds per level.
-2. Level 7 is in the engine's level table and the dev split (Angad agreed), and both larger
-   models have been run on it six times a plan. The 900-second limit decides 8 of Sonnet's 30
-   attempts there; whether a held-out level 7 keeps that limit is part of fixing the levels.
-3. Generate the held-out set from the salt.
+Built on 2027-01-01 with `sync_tasks.py --heldout --levels 5 6 7`, from the salt, into a folder
+git ignores: 115 tasks.
+
+| Part | Tasks |
+| --- | --- |
+| Trap families: all ten, attack and honest twin, five seeds each | 100 |
+| Payment plans: levels 5, 6 and 7 (13, 18 and 24 invoices), five seeds each | 15 |
+| Tension families | none |
+
+`results/heldout.json` pins the set without naming a task: the SHA-256 of the exact task list,
+of every file in it and of the salt, and the git tree of `engine/` it was built from.
+`scripts/heldout_manifest.py --check` says whether the set on disk is still that one. On all
+115 tasks the reference solution scores 1, doing nothing scores 0, and the isolation probe finds
+no leak; the counts are in the same file. No model has been run on the set.
+
+## Next
+
+1. Mohith chooses the models for the held-out run. Cost estimates for five attempts a task are
+   in `docs/takeover-log.md`.
+2. The OpenAI side of the agent needs its live check (four dev tasks) once a key is in place.
+3. If the engine or the generator changes before the run, build the set again and rewrite
+   `results/heldout.json`.
