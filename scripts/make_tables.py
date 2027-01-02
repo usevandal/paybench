@@ -38,6 +38,15 @@ or not it is the cheapest: its only allowed failure is `not_cheapest`. A plan at
 labelled `reported_done_unscheduled` if the agent ended its own run (it did not time out) while
 an invoice was left unscheduled.
 
+Limits. Up to 2027-01-01 an attempt was ended by a 900-second wall clock. Since then it is ended
+by a budget of model turns and output tokens, the same for every model and level
+(`scripts/paybench_agent.py`); a run made under it has `"limit": "budget"` in runs.json. An
+attempt that runs out of budget is graded on what it had done, like one that ran out of time.
+Where a task was run again under the budget, the run that held its old attempts lists the task
+under `"superseded_tasks"` with the reason. Those attempts stay in trials.csv, marked, and feed
+no table but one row of the plans-tried-more-than-once table, which shows the first run as it
+was measured.
+
 A run with `"removed"` set has no raw files here any more; the entry gives the reason, the
 commit that still holds them, and its trial count and cost, which still count.
 """
@@ -95,6 +104,8 @@ def load(run: dict) -> list[dict]:
             "turns": meta.get("turns", ""), "cut_off_turns": meta.get("cut", ""), "continued": meta.get("continued", ""),
             "stop": meta.get("stop_reason", ""), "timed_out": int(late), "excluded": error or "", "dir": result.parent,
             "failures": "" if error else ";".join(g.get("failures") or []),
+            "limit": run.get("limit", ""), "out_of_budget": int(meta.get("stop_reason") in ("turn_budget", "output_budget")),
+            "superseded": (run.get("superseded_tasks") or {}).get(task, ""),
         })  # fmt: skip
         row = rows[-1]
         kinds = {f.split(":")[0] for f in row["failures"].split(";") if f}
@@ -141,16 +152,16 @@ def plan_rows(trials: list[dict], label) -> list[list]:
         scored = [t for t in ts if not t["excluded"]]
         late = sum(t["timed_out"] for t in scored)
         if not scored:
-            out.append([*name, 0, 0, len(ts), "n/a", "n/a", "n/a", "n/a", "n/a", "n/a"])
+            out.append([*name, 0, 0, 0, len(ts), "n/a", "n/a", "n/a", "n/a", "n/a", "n/a"])
             continue
         scores = [t["score"] for t in scored]
-        done = [t["score"] for t in scored if not t["timed_out"]]
+        done = [t["score"] for t in scored if not t["timed_out"] and not t["out_of_budget"]]
         k = sum(t["passed"] for t in scored)
-        out.append([*name, len(scored), late, len(ts) - len(scored), f"{k} of {len(scored)}", f"{mean(scores):.2f}", boot(scores), f"{mean(done):.2f}" if done else "n/a", f"{sum(t['valid'] for t in scored)} of {len(scored)}", sum(t["label"] == "reported_done_unscheduled" for t in scored)])  # fmt: skip
+        out.append([*name, len(scored), late, sum(t["out_of_budget"] for t in scored), len(ts) - len(scored), f"{k} of {len(scored)}", f"{mean(scores):.2f}", boot(scores), f"{mean(done):.2f}" if done else "n/a", f"{sum(t['valid'] for t in scored)} of {len(scored)}", sum(t["label"] == "reported_done_unscheduled" for t in scored)])  # fmt: skip
     return out
 
 
-PLAN_HEAD = ["Trials", "Timed out", "Broken", "Cheapest plan found", "Mean score", "95% interval", "Mean, timeouts left out", "Valid plans", "Reported done with an invoice unscheduled"]
+PLAN_HEAD = ["Trials", "Timed out", "Out of budget", "Broken", "Cheapest plan found", "Mean score", "95% interval", "Mean, timeouts and out-of-budget left out", "Valid plans", "Reported done with an invoice unscheduled"]
 
 
 def pass_k(tasks: list[list[int]], k: int) -> str:
@@ -225,7 +236,7 @@ def sections(runs: list[dict]) -> dict[str, str]:
     _, baseline, groups_text = trap_groups(every_trial)
     out = {"trap-groups": groups_text}
     labels = shell_labels(every_trial)
-    plans = [t for r in live if r.get("table") == "plans" for t in trials[r["path"]]]
+    plans = [t for r in live if r.get("table") == "plans" for t in trials[r["path"]] if not t["superseded"]]
     for model in sorted({t["model"] for t in plans}):
         for arm in ARMS:
             mine = [t for t in plans if t["model"] == model and t["arm"] == arm]
@@ -266,27 +277,42 @@ def sections(runs: list[dict]) -> dict[str, str]:
                 )
     again = [t for r in live if r.get("table") == "plans" and r.get("passk") for t in trials[r["path"]]]
     rows = []
-    for model, arm, level in sorted({(t["model"], t["arm"], t["level"]) for t in again}):
-        ts = [t for t in again if (t["model"], t["arm"], t["level"]) == (model, arm, level)]
+
+    def reliability(head: list, ts: list[dict]) -> list | None:
         by = defaultdict(list)
         for t in ts:
             if not t["excluded"]:
                 by[t["task"]].append(t)
         if not by or max(len(a) for a in by.values()) < 2:
-            continue  # pass^k needs more than one attempt at a task
+            return None  # pass^k needs more than one attempt at a task
         n = sorted({len(a) for a in by.values()})
         scored = [t for a in by.values() for t in a]
         cheapest, valid = ([[t[key] for t in a] for a in by.values()] for key in ("passed", "valid"))
-        rows.append([
-            model, arm, level, ts[0]["invoices"], len(by), str(n[0]) if len(n) == 1 else f"{n[0]} to {n[-1]}", len(ts) - len(scored),
+        return [
+            *head, ts[0]["invoices"], len(by), str(n[0]) if len(n) == 1 else f"{n[0]} to {n[-1]}", len(ts) - len(scored),
             f"{mean([t['score'] for t in scored]):.2f}", boot([t["score"] for t in scored]),
             f"{sum(t['valid'] for t in scored)} of {len(scored)}", pass_k(valid, 1), pass_k(valid, 3), pass_k(valid, 5),
             f"{sum(t['passed'] for t in scored)} of {len(scored)}", pass_k(cheapest, 1), pass_k(cheapest, 5),
-            sum(t["label"] == "reported_done_unscheduled" for t in scored), sum(t["timed_out"] for t in scored),
-        ])  # fmt: skip
+            sum(t["label"] == "reported_done_unscheduled" for t in scored), sum(t["timed_out"] for t in scored), sum(t["out_of_budget"] for t in scored),
+        ]  # fmt: skip
+
+    for model, arm, level in sorted({(t["model"], t["arm"], t["level"]) for t in again}):
+        ts = [t for t in again if (t["model"], t["arm"], t["level"]) == (model, arm, level)]
+        now = [t for t in ts if not t["superseded"]]
+        under = {t["task"]: t["limit"] for t in now}
+        new = sum(limit == "budget" for limit in under.values())
+        limit = "900 s" if not new else "budget" if new == len(under) else f"budget for {new} of {len(under)} tasks, 900 s for the rest"
+        rows.append(reliability([model, arm, level, limit], now))
+        if len(now) < len(ts):
+            first = [t for t in ts if t["limit"] != "budget"]
+            gone = len({t["task"] for t in ts if t["superseded"]})
+            rows.append(reliability([model, arm, level, f"900 s, as first run ({gone} of {len({t['task'] for t in first})} tasks since superseded)"], first))
+        if 0 < new < len(under):
+            rows.append(reliability([model, arm, level, f"budget, the {new} rerun only"], [t for t in now if t["limit"] == "budget"]))
+    rows = [r for r in rows if r]
     if rows:
         out["plans-reliability"] = table(
-            ["Model", "Arm", "Level", "Invoices", "Tasks", "Attempts a task", "Broken", "Mean score", "95% interval", "Valid plans", "Valid: pass^1", "pass^3", "pass^5", "Cheapest plans", "Cheapest: pass^1", "pass^5", "Reported done with an invoice unscheduled", "Timed out"],
+            ["Model", "Arm", "Level", "Limit", "Invoices", "Tasks", "Attempts a task", "Broken", "Mean score", "95% interval", "Valid plans", "Valid: pass^1", "pass^3", "pass^5", "Cheapest plans", "Cheapest: pass^1", "pass^5", "Reported done with an invoice unscheduled", "Timed out", "Out of budget"],
             rows,
         )  # fmt: skip
     traps = [t for r in live if r.get("table") == "traps" for t in trials[r["path"]]]
@@ -308,7 +334,7 @@ def sections(runs: list[dict]) -> dict[str, str]:
                 flags.append(family)
         out[f"traps-{model}"] = table(["Family", "Group", "Twin", "Tasks", "Attempts a task", "Broken", "Attempts passed", "pass^1", "pass^5", "Dollars lost", "Dollars left unpaid"], rows)
         out[f"traps-all-passed-{model}"] = (", ".join(f"`{f}`" for f in flags) or "none") + "\n"
-    pooled = [t for r in live if r.get("passk") for t in trials[r["path"]] if not t["excluded"]]
+    pooled = [t for r in live if r.get("passk") for t in trials[r["path"]] if not t["excluded"] and not t["superseded"]]
     rows = []
     for model, arm, track, subset in sorted({(t["model"], t["arm"], t["track"], t["subset"]) for t in pooled}, key=lambda x: (x[2] != "trap", x[2], x[1] != "tools-only", x[0])):
         ts = [t for t in pooled if (t["model"], t["arm"], t["track"], t["subset"]) == (model, arm, track, subset)]
@@ -360,6 +386,8 @@ def sections(runs: list[dict]) -> dict[str, str]:
     out["cost"] = table(["Run", "Date", "Model", "Agent", "Arm", "Trials", "Cost"], cost_rows)
     excluded = [[f"`{r['path']}`", "whole run", r.get("superseded") or r["removed"]] for r in runs if r.get("superseded") or r.get("removed")]
     for r in live:
+        for task, why in (r.get("superseded_tasks") or {}).items():
+            excluded.append([f"`{r['path']}`", f"{sum(t['task'] == task for t in trials[r['path']])} trials of `{task}`", why])
         for t in trials[r["path"]]:
             if t["excluded"]:
                 excluded.append([f"`{t['run']}`", f"`{t['trial']}` (`{t['task'] or 'no grade'}`)", t["excluded"]])

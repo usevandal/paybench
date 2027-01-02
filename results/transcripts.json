@@ -68,6 +68,12 @@
    "sha256": "84dd3ebfe4f624252289c47ee234d2cf2b3e366dfc99a176154950751929234b",
    "transcripts": 85
   },
+  "dev/sonnet-5-5/plans-level7-seed700-budget-k5": {
+   "asset": "dev__sonnet-5-5__plans-level7-seed700-budget-k5.tar",
+   "bytes": 768000,
+   "sha256": "fe46421e9685606da3c10feacb9b2ab422d69922a37df2d6e9e01afa193a90a1",
+   "transcripts": 5
+  },
   "dev/sonnet-5-5/plans-level7-tools-only": {
    "asset": "dev__sonnet-5-5__plans-level7-tools-only.tar",
    "bytes": 870400,

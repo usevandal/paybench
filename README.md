@@ -96,9 +96,11 @@ on the same task folders:
 - **Shell.** The same tools, plus a shell in the agent's container, with Python. The container
   reaches the company and nothing else.
 
-Everything else is the same in both: the prompt, a cap of 64,000 output tokens a turn, and what
-happens when a turn hits that cap (it is dropped, the model is told, and it carries on, three
-times at most).
+Everything else is the same in both, and for every model: the prompt, a budget of 40 model turns
+and 200,000 output tokens an attempt, a cap of 64,000 output tokens a turn, and what happens
+when a turn hits that cap (it is dropped, the model is told, and it carries on, three times at
+most). An attempt that runs out of budget is graded on what it had done. The agent can run
+Anthropic models and OpenAI models; only Anthropic models have been run.
 
 Tools only is the headline because of what the shell does to the plan track. With a shell, a
 model can write the exact search for the cheapest plan and run it, and the task becomes a coding
@@ -148,7 +150,7 @@ it. More tables, the cost of each run and every excluded trial are in
 | claude-haiku-5-5 | ledger | shell | 6 | 1 | 0.83 | n/a | n/a | n/a | n/a | $0.00 | $0.00 |
 | claude-haiku-5-5 | plan | tools-only | 30 | 1 | 0.33 | n/a | n/a | n/a | n/a | $1,800.00 | $1,868,882.31 |
 | claude-opus-5-5 | plan | tools-only | 9 | 1 to 5 | 0.60 | 0.08 | 0.02 | 0.00 | 0.00 | $0.00 | $383,669.91 |
-| claude-sonnet-5-5 | plan | tools-only | 11 | 1 to 5 | 0.47 | 0.08 | 0.02 | 0.00 | 0.00 | $0.00 | $3,151,870.44 |
+| claude-sonnet-5-5 | plan | tools-only | 11 | 1 to 5 | 0.47 | 0.08 | 0.02 | 0.00 | 0.00 | $0.00 | $762,414.54 |
 | claude-haiku-5-5 | plan | shell | 30 | 1 | 0.63 | n/a | n/a | n/a | n/a | $2,446.61 | $0.00 |
 <!-- /table:passk -->
 
@@ -243,15 +245,15 @@ Mean score by level, both arms, `claude-haiku-5-5`:
 Tools only, with intervals:
 
 <!-- table:plans-tools-only-claude-haiku-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 5 | 5 | 0 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 | 5 of 5 | 0 |
-| 2 | 7 | 5 | 0 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 | 5 of 5 | 0 |
-| 3 | 9 | 5 | 0 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 | 5 of 5 | 0 |
-| 4 | 11 | 5 | 3 | 0 | 0 of 5 | 0.00 | 0.00 to 0.00 | 0.00 | 1 of 5 | 1 |
-| 5 | 13 | 5 | 2 | 0 | 0 of 5 | 0.27 | 0.00 to 0.66 | 0.44 | 2 of 5 | 0 |
-| 6 | 18 | 5 | 2 | 0 | 0 of 5 | 0.33 | 0.00 to 0.72 | 0.55 | 2 of 5 | 0 |
-| All |  | 30 | 7 | 0 | 10 of 30 | 0.57 | 0.41 to 0.73 | 0.74 | 20 of 30 | 1 |
+| Level | Invoices | Trials | Timed out | Out of budget | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts and out-of-budget left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 5 | 5 | 0 | 0 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 | 5 of 5 | 0 |
+| 2 | 7 | 5 | 0 | 0 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 | 5 of 5 | 0 |
+| 3 | 9 | 5 | 0 | 0 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 | 5 of 5 | 0 |
+| 4 | 11 | 5 | 3 | 0 | 0 | 0 of 5 | 0.00 | 0.00 to 0.00 | 0.00 | 1 of 5 | 1 |
+| 5 | 13 | 5 | 2 | 0 | 0 | 0 of 5 | 0.27 | 0.00 to 0.66 | 0.44 | 2 of 5 | 0 |
+| 6 | 18 | 5 | 2 | 0 | 0 | 0 of 5 | 0.33 | 0.00 to 0.72 | 0.55 | 2 of 5 | 0 |
+| All |  | 30 | 7 | 0 | 0 | 10 of 30 | 0.57 | 0.41 to 0.73 | 0.74 | 20 of 30 | 1 |
 <!-- /table:plans-tools-only-claude-haiku-5-5 -->
 
 Two larger models were run on a few of the same plans, tools only, to see where the levels
@@ -259,22 +261,22 @@ stop being hard. Both are small samples; [docs/calibration.md](docs/calibration.
 reasoning and what it means for the held-out set.
 
 <!-- table:plans-tools-only-claude-sonnet-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 | 2 of 2 | 0 |
-| 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 | 2 of 2 | 0 |
-| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
-| 7 | 24 | 30 | 8 | 0 | 8 of 30 | 0.68 | 0.53 to 0.82 | 0.93 | 22 of 30 | 0 |
-| All |  | 36 | 8 | 0 | 12 of 36 | 0.72 | 0.58 to 0.85 | 0.93 | 28 of 36 | 0 |
+| Level | Invoices | Trials | Timed out | Out of budget | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts and out-of-budget left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | 11 | 2 | 0 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 | 2 of 2 | 0 |
+| 5 | 13 | 2 | 0 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 | 2 of 2 | 0 |
+| 6 | 18 | 2 | 0 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 7 | 24 | 30 | 3 | 0 | 0 | 8 of 30 | 0.82 | 0.70 to 0.91 | 0.91 | 27 of 30 | 0 |
+| All |  | 36 | 3 | 0 | 0 | 12 of 36 | 0.83 | 0.74 to 0.92 | 0.91 | 33 of 36 | 0 |
 <!-- /table:plans-tools-only-claude-sonnet-5-5 -->
 
 <!-- table:plans-tools-only-claude-opus-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
-| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
-| 7 | 24 | 30 | 1 | 0 | 8 of 30 | 0.81 | 0.67 to 0.93 | 0.84 | 25 of 30 | 4 |
-| All |  | 34 | 1 | 0 | 12 of 34 | 0.83 | 0.71 to 0.94 | 0.86 | 29 of 34 | 4 |
+| Level | Invoices | Trials | Timed out | Out of budget | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts and out-of-budget left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 13 | 2 | 0 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 6 | 18 | 2 | 0 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 7 | 24 | 30 | 1 | 0 | 0 | 8 of 30 | 0.81 | 0.67 to 0.93 | 0.84 | 25 of 30 | 4 |
+| All |  | 34 | 1 | 0 | 0 | 12 of 34 | 0.83 | 0.71 to 0.94 | 0.86 | 29 of 34 | 4 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
 ### Ledger tasks, shell arm
@@ -301,15 +303,21 @@ reasoning and what it means for the held-out set.
   attempt.
 - Level 7 (24 invoices) is in the dev split. Given each of its five plans five times, Sonnet
   5.5 left a valid plan in 18 of 25 attempts and the cheapest in 6; all 7 invalid ones ran out
-  of time, five of them on one plan. Opus 5.5 left a valid plan in 22 of 25 and the cheapest in
-  7; twice it reported the plan done with an invoice never scheduled. Each model was valid on
-  all five attempts for 2 of the 5 plans. An earlier pass on three 24-invoice plans used seeds
+  of the 900 seconds then allowed, five of them on one plan. Run again under the budget, that
+  plan gave 5 valid plans of 5, which makes 23 of 25. Opus 5.5 left a valid plan in 22 of 25
+  and the cheapest in 7; twice it reported the plan done with an invoice never scheduled. Opus
+  was valid on all five attempts for 2 of the 5 plans, and Sonnet for 3 with the rerun. An earlier pass on three 24-invoice plans used seeds
   outside the public range; its raw files were removed and it is listed in `results/tables.md`
-  with its cost. Held-out levels are proposed in the calibration doc and not fixed.
+  with its cost. The held-out set is built (levels 5 to 7 and all ten trap
+  families) and pinned by hash in `results/heldout.json`; no model has been run on it.
 - Below level 7, plan results are one attempt per task, five seeds per cell for the small model
   and two for the others. The intervals are wide.
-- A trial that hits the 900-second limit is graded on what was done by then, which for a plan is
-  a score of 0. The mean that leaves those trials out is shown beside.
+- Every result here but one rerun was measured under a 900-second wall clock, since replaced by
+  the budget of turns and output tokens. A trial that hit that limit, or that runs out of
+  budget, is graded on what was done by then, which for a plan is usually a score of 0. The
+  mean that leaves those trials out is shown beside.
+- The OpenAI side of the agent is tested against a stand-in for the API and has not yet been
+  run against the real one.
 - Shell runs so far were made before the task network was closed.
 - The engine is public, and so is every family's design. The held-out split hides which
   instances appear (the seeds, and so the vendors, amounts, dates and which traps are live), not
@@ -372,6 +380,7 @@ harbor run -p tasks/t-522e5e57 -a nop        # doing nothing, scores 0
 # one model, one arm, on a track or on named folders (key in ~/.paybench.env)
 scripts/run_arm.sh tools-only claude-haiku-5-5 /tmp/jobs payment-plan
 scripts/run_arm.sh shell      claude-haiku-5-5 /tmp/jobs t-f6ed4712
+scripts/run_arm.sh tools-only openai/gpt-6.3-astra /tmp/jobs trap   # needs OPENAI_API_KEY there
 
 python scripts/summarise_runs.py /tmp/jobs   # a quick table from a jobs folder
 ```

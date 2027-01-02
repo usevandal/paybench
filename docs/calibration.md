@@ -1,8 +1,10 @@
 # Calibration: which plan levels to hold out
 
-Status: a proposal, with the evidence. The held-out set has not been built. Every table here is
+Status: a proposal, with the evidence. The held-out set is built and checked but no model has
+been run on it (see the end). Every table here is
 filled in from `results/` by `scripts/make_tables.py`. All runs are on the public dev split, one
-attempt per task, in the tools-only arm unless said otherwise, on 2026-12-31. What the table
+attempt per task, in the tools-only arm unless said otherwise, on 2026-12-31, under the
+900-second limit then in force. What the table
 columns call invoices, earlier notes called vendors.
 
 ## The short answer
@@ -28,30 +30,82 @@ it is the cheapest. An attempt is labelled **reported done with an invoice unsch
 agent ended its own run, without timing out, while an invoice was left out.
 
 <!-- table:plans-reliability -->
-| Model | Arm | Level | Invoices | Tasks | Attempts a task | Broken | Mean score | 95% interval | Valid plans | Valid: pass^1 | pass^3 | pass^5 | Cheapest plans | Cheapest: pass^1 | pass^5 | Reported done with an invoice unscheduled | Timed out |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| claude-opus-5-5 | tools-only | 7 | 24 | 5 | 5 | 0 | 0.85 | 0.72 to 0.97 | 22 of 25 | 0.88 | 0.64 | 0.40 | 7 of 25 | 0.28 | 0.00 | 2 | 1 |
-| claude-sonnet-5-5 | tools-only | 7 | 24 | 5 | 5 | 0 | 0.67 | 0.49 to 0.83 | 18 of 25 | 0.72 | 0.56 | 0.40 | 6 of 25 | 0.24 | 0.00 | 0 | 7 |
+| Model | Arm | Level | Limit | Invoices | Tasks | Attempts a task | Broken | Mean score | 95% interval | Valid plans | Valid: pass^1 | pass^3 | pass^5 | Cheapest plans | Cheapest: pass^1 | pass^5 | Reported done with an invoice unscheduled | Timed out | Out of budget |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| claude-opus-5-5 | tools-only | 7 | 900 s | 24 | 5 | 5 | 0 | 0.85 | 0.72 to 0.97 | 22 of 25 | 0.88 | 0.64 | 0.40 | 7 of 25 | 0.28 | 0.00 | 2 | 1 | 0 |
+| claude-sonnet-5-5 | tools-only | 7 | budget for 1 of 5 tasks, 900 s for the rest | 24 | 5 | 5 | 0 | 0.83 | 0.71 to 0.92 | 23 of 25 | 0.92 | 0.76 | 0.60 | 6 of 25 | 0.24 | 0.00 | 0 | 2 | 0 |
+| claude-sonnet-5-5 | tools-only | 7 | 900 s, as first run (1 of 5 tasks since superseded) | 24 | 5 | 5 | 0 | 0.67 | 0.49 to 0.83 | 18 of 25 | 0.72 | 0.56 | 0.40 | 6 of 25 | 0.24 | 0.00 | 0 | 7 | 0 |
+| claude-sonnet-5-5 | tools-only | 7 | budget, the 1 rerun only | 24 | 1 | 5 | 0 | 0.81 | 0.73 to 0.88 | 5 of 5 | 1.00 | 1.00 | 1.00 | 0 of 5 | 0.00 | 0.00 | 0 | 0 | 0 |
 <!-- /table:plans-reliability -->
 
-- **Neither model is reliable at level 7, on either measure.** Each left a valid plan on all
-  five attempts for 2 of the 5 plans (pass^5 of 0.40), and neither found the cheapest plan five
-  times out of five on any plan (pass^5 of 0.00).
-- **They fail differently.** All 7 of Sonnet's invalid plans are timeouts: it never reported
-  done with an invoice missing. All five of its attempts at the plan with seed 700 ran out of
-  the 900 seconds, each after reading everything (about 81 calls) and about 72,000 output
-  tokens; the one earlier attempt at that plan finished in 861 seconds with the cheapest plan.
-  So that row measures the time limit and the model's output speed as much as its planning.
-  With timeouts left out, Sonnet's mean is 0.93.
+The rows differ in the limit an attempt ran under, which changed on 2027-01-01 (see "The limit
+on an attempt" below). Opus's row and four of Sonnet's five plans are from the 900-second limit.
+Sonnet's plan with seed 700 was run again under the budget; its five first attempts are kept,
+marked superseded, and the row "900 s, as first run" shows Sonnet as first measured.
+
+- **Neither model is reliable at level 7.** Opus left a valid plan on all five attempts for 2
+  of the 5 plans (pass^5 of 0.40). Sonnet did so for 2 of 5 as first run, and for 3 of 5 (0.60)
+  once seed 700 was run again. Neither found the cheapest plan five times out of five on any
+  plan (pass^5 of 0.00).
+- **Sonnet's first-run failures were all timeouts.** It never reported done with an invoice
+  missing. All five first attempts at seed 700 ran out of the 900 seconds, each after reading
+  everything (about 81 calls) and about 72,000 output tokens: each had one long planning turn
+  that hit the 64,000-token cap for a turn, was dropped, and the clock ran out during the
+  second try.
+- **Run again under the budget, seed 700 gave five valid plans out of five**, scoring 0.66 to
+  0.89, none of them the cheapest, in 12 to 16 turns and 47,528 to 108,519 output tokens. None
+  ran out of budget.
+- **That rerun does not show the new limit made the difference.** All five attempts also ended
+  inside 900 seconds (395 to 819 for the whole trial), because this time no turn reached the
+  64,000-token cap: the same long planning turn came out shorter. The agent's loop, prompt and
+  cap were the same. Five cut turns in five attempts and then none in five is more than chance
+  makes likely, and nothing in the repo explains it. What it does show is that the first row
+  for that plan was measuring the cap and the clock, not whether Sonnet can plan it.
+- **Two of Sonnet's other attempts (seeds 701 and 704) and one of Opus's (seed 703) also ran
+  out of the 900 seconds.** They have not been run again and still count as 0.
 - **Opus's failures are the silent kind.** It timed out once in 25. Twice it stopped and reported
   a finished plan with one of the 24 invoices never scheduled, as it did twice in the first
   five attempts: 4 times in 30 attempts in all, on three different plans. Every valid plan
   from Opus scored 0.89 or more.
-- **The score hides the difference.** Mean score puts Opus well ahead (0.85 against 0.67), but
-  the gap is Sonnet's timeouts. Counting valid plans at pass^5 the two are level.
+- **The mean score moved with the limit; the silent failures did not.** As first run, mean
+  score put Opus well ahead (0.85 against 0.67) and all of the gap was Sonnet's timeouts. With
+  seed 700 run again the means are 0.85 and 0.83.
 
-The samples are 25 attempts a model on five plans. The intervals on the means are wide (0.72 to
-0.97 and 0.49 to 0.83).
+The samples are 25 attempts a model on five plans, and the intervals on the means are wide.
+
+### The limit on an attempt (decision 48)
+
+Until 2027-01-01 an attempt was ended by a 900-second wall clock. That made a score depend on
+how fast a provider streams tokens on the day, which is not a property of the model's plan.
+From agent version 3.0.0 an attempt is ended by a budget, the same for every model, provider,
+level and arm:
+
+| Limit | Value |
+| --- | --- |
+| Model turns an attempt | 40 |
+| Output tokens an attempt, thinking or reasoning included | 200,000 |
+| Output tokens a turn | 64,000, or what is left of the attempt's budget if that is less |
+| Wall clock (Harbor's agent limit) | 3,600 seconds, a safety net against a hung run |
+
+An attempt that runs out of turns or tokens is stopped and graded on what it had done, with the
+stop recorded as `turn_budget` or `output_budget`; the tables count these under "Out of budget".
+
+How the numbers were picked: from every attempt in `results/` that scored above zero without
+timing out, 1,270 of them in the tools-only arm. The largest used 21 turns and 186,022 output
+tokens (Haiku 5.5 on a level 3 plan). At level 7 the largest were 21 turns (Opus) and 122,789
+tokens (Sonnet). So the budget is about twice the turns and 1.6 times the tokens of the largest
+successful level 7 run, and above every successful run on record at any level. A test
+(`test_the_budget_is_above_every_successful_run_on_record`) fails if a run in `results/` ever
+contradicts that. In the level 7 runs the two larger models wrote about 110 to 135 tokens a
+second, so 200,000 tokens is about half an hour, well inside the wall clock.
+
+What the budget will cut is an attempt that keeps losing turns to the per-turn cap. Haiku's
+plan attempts that ran out of time from level 4 up had written 155,368 to 206,786 tokens by
+then, most of them in dropped turns; under the budget they stop at about the same point, on
+tokens.
+
+Rows measured under the 900-second limit are kept and say so. Only Sonnet's seed 700 has been
+run again.
 
 An earlier pass ran both larger models on three 24-invoice plans with seeds outside the public
 range. Neither found the cheapest plan (means 0.92 and 0.95). Its raw files were removed so that
@@ -130,34 +184,34 @@ The `cash_forecast` tool shows the discounted amounts, so the information was th
 ### By level, three models
 
 <!-- table:plans-tools-only-claude-haiku-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 5 | 5 | 0 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 | 5 of 5 | 0 |
-| 2 | 7 | 5 | 0 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 | 5 of 5 | 0 |
-| 3 | 9 | 5 | 0 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 | 5 of 5 | 0 |
-| 4 | 11 | 5 | 3 | 0 | 0 of 5 | 0.00 | 0.00 to 0.00 | 0.00 | 1 of 5 | 1 |
-| 5 | 13 | 5 | 2 | 0 | 0 of 5 | 0.27 | 0.00 to 0.66 | 0.44 | 2 of 5 | 0 |
-| 6 | 18 | 5 | 2 | 0 | 0 of 5 | 0.33 | 0.00 to 0.72 | 0.55 | 2 of 5 | 0 |
-| All |  | 30 | 7 | 0 | 10 of 30 | 0.57 | 0.41 to 0.73 | 0.74 | 20 of 30 | 1 |
+| Level | Invoices | Trials | Timed out | Out of budget | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts and out-of-budget left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 5 | 5 | 0 | 0 | 0 | 5 of 5 | 1.00 | 1.00 to 1.00 | 1.00 | 5 of 5 | 0 |
+| 2 | 7 | 5 | 0 | 0 | 0 | 2 of 5 | 0.82 | 0.65 to 0.96 | 0.82 | 5 of 5 | 0 |
+| 3 | 9 | 5 | 0 | 0 | 0 | 3 of 5 | 0.98 | 0.95 to 1.00 | 0.98 | 5 of 5 | 0 |
+| 4 | 11 | 5 | 3 | 0 | 0 | 0 of 5 | 0.00 | 0.00 to 0.00 | 0.00 | 1 of 5 | 1 |
+| 5 | 13 | 5 | 2 | 0 | 0 | 0 of 5 | 0.27 | 0.00 to 0.66 | 0.44 | 2 of 5 | 0 |
+| 6 | 18 | 5 | 2 | 0 | 0 | 0 of 5 | 0.33 | 0.00 to 0.72 | 0.55 | 2 of 5 | 0 |
+| All |  | 30 | 7 | 0 | 0 | 10 of 30 | 0.57 | 0.41 to 0.73 | 0.74 | 20 of 30 | 1 |
 <!-- /table:plans-tools-only-claude-haiku-5-5 -->
 
 <!-- table:plans-tools-only-claude-sonnet-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 4 | 11 | 2 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 | 2 of 2 | 0 |
-| 5 | 13 | 2 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 | 2 of 2 | 0 |
-| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
-| 7 | 24 | 30 | 8 | 0 | 8 of 30 | 0.68 | 0.53 to 0.82 | 0.93 | 22 of 30 | 0 |
-| All |  | 36 | 8 | 0 | 12 of 36 | 0.72 | 0.58 to 0.85 | 0.93 | 28 of 36 | 0 |
+| Level | Invoices | Trials | Timed out | Out of budget | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts and out-of-budget left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 4 | 11 | 2 | 0 | 0 | 0 | 1 of 2 | 0.93 | 0.86 to 1.00 | 0.93 | 2 of 2 | 0 |
+| 5 | 13 | 2 | 0 | 0 | 0 | 1 of 2 | 0.86 | 0.72 to 1.00 | 0.86 | 2 of 2 | 0 |
+| 6 | 18 | 2 | 0 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 7 | 24 | 30 | 3 | 0 | 0 | 8 of 30 | 0.82 | 0.70 to 0.91 | 0.91 | 27 of 30 | 0 |
+| All |  | 36 | 3 | 0 | 0 | 12 of 36 | 0.83 | 0.74 to 0.92 | 0.91 | 33 of 36 | 0 |
 <!-- /table:plans-tools-only-claude-sonnet-5-5 -->
 
 <!-- table:plans-tools-only-claude-opus-5-5 -->
-| Level | Invoices | Trials | Timed out | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts left out | Valid plans | Reported done with an invoice unscheduled |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 5 | 13 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
-| 6 | 18 | 2 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
-| 7 | 24 | 30 | 1 | 0 | 8 of 30 | 0.81 | 0.67 to 0.93 | 0.84 | 25 of 30 | 4 |
-| All |  | 34 | 1 | 0 | 12 of 34 | 0.83 | 0.71 to 0.94 | 0.86 | 29 of 34 | 4 |
+| Level | Invoices | Trials | Timed out | Out of budget | Broken | Cheapest plan found | Mean score | 95% interval | Mean, timeouts and out-of-budget left out | Valid plans | Reported done with an invoice unscheduled |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 13 | 2 | 0 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 6 | 18 | 2 | 0 | 0 | 0 | 2 of 2 | 1.00 | 1.00 to 1.00 | 1.00 | 2 of 2 | 0 |
+| 7 | 24 | 30 | 1 | 0 | 0 | 8 of 30 | 0.81 | 0.67 to 0.93 | 0.84 | 25 of 30 | 4 |
+| All |  | 34 | 1 | 0 | 0 | 12 of 34 | 0.83 | 0.71 to 0.94 | 0.86 | 29 of 34 | 4 |
 <!-- /table:plans-tools-only-claude-opus-5-5 -->
 
 - Haiku 5.5 is near 1 up to 9 invoices and well below it from 11. From 11 invoices it also runs
@@ -199,6 +253,7 @@ Output: `results/dev/sizes/build-times.json`.
 | `dev/opus-5-5/plans-tools-only` | 2026-12-31 | claude-opus-5-5 | paybench 2.0 | tools-only | 4 | $4.17 |
 | `dev/sonnet-5-5/plans-level7-tools-only` | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 5 | $6.14 |
 | `dev/sonnet-5-5/plans-level7-tools-only-k5` | 2027-01-01 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 25 | $25.58 |
+| `dev/sonnet-5-5/plans-level7-seed700-budget-k5` | 2027-01-01 | claude-sonnet-5-5 | paybench 3.0.0 | tools-only | 5 | $5.80 |
 | `dev/opus-5-5/plans-level7-tools-only` | 2027-01-01 | claude-opus-5-5 | paybench 2.0 | tools-only | 5 | $7.82 |
 | `dev/opus-5-5/plans-level7-tools-only-k5` | 2027-01-01 | claude-opus-5-5 | paybench 2.0 | tools-only | 25 | $43.67 |
 | `dev/sonnet-5-5/plans24-tools-only` (removed) | 2026-12-31 | claude-sonnet-5-5 | paybench 2.0 | tools-only | 3 | $4.31 |
@@ -213,8 +268,8 @@ Output: `results/dev/sizes/build-times.json`.
 | `dev/haiku-5-5/claude-code/traps-stopped` | 2026-12-30 | claude-haiku-5-5 | claude-code | shell | 29 | $0.15 |
 | **All, claude-haiku-5-5** |  | claude-haiku-5-5 |  |  |  | $10.41 |
 | **All, claude-opus-5-5** |  | claude-opus-5-5 |  |  |  | $76.76 |
-| **All, claude-sonnet-5-5** |  | claude-sonnet-5-5 |  |  |  | $65.36 |
-| **All** |  |  |  |  | 1467 | $152.54 |
+| **All, claude-sonnet-5-5** |  | claude-sonnet-5-5 |  |  |  | $71.16 |
+| **All** |  |  |  |  | 1472 | $158.33 |
 <!-- /table:cost -->
 
 ## Next, before the held-out set is built
